@@ -20,7 +20,7 @@ Status vocabulary:
 | Documentation suite | Partial | Core audit docs exist; architecture, setup and governance docs remain incomplete. |
 | Evaluation matrix | Partial | Coverage matrix exists, but it is not a passing implementation evidence matrix. |
 | Baseline tag | Implemented but not fully validated | `v1-baseline` exists and passed the local brownfield precondition check; independent clean-clone verification remains outstanding. |
-| Caching | Implemented but not fully validated | Caffeine is process-local, on the working branch, and cache invalidation/deactivation coverage is added; baseline tag remains cache-free, pending full validation. |
+| Caching | Implemented but not fully validated | Caffeine is process-local. Hits revalidate state against the database, including changes made outside the local cache; independently deployed instances, in-flight request races and scale remain unverified. Database unavailability fails closed rather than serving an unvalidated cached link. |
 | Analytics and rate limiting | Implemented but not fully validated | Redirect click events/daily aggregate reads and creation rate limiting exist; broader limit/reconciliation edge-case tests remain. |
 | Retry and selective replanning | Implemented but not fully validated | Retry-state handling, provider fallback, bounded exponential backoff, recorded rollback, and selective invalidation exist with tests; real workspace snapshot recovery remains incomplete. |
 | Agent definitions and policies | Implemented but not fully validated | Markdown contracts and YAML policies exist; executable policy enforcement remains narrower than the prompt. |

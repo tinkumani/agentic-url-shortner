@@ -76,17 +76,17 @@ against implemented code and not inferred from workflow YAML alone.
   behavior affects bookmarks, clients, SEO, and tests; UD-001 requires owner approval.
 - **Aliases:** alias rules and collision behavior are implemented, but ownership/reservation remains UD-007.
   Adding auth/tenant ownership or alias immutability could be API or authorization-breaking.
-- **Cache topology/configuration:** hard-coded TTL/size is not externally configurable. Externalizing
-  configuration may require migration of deployed properties and changes only to cache internals, if routes
-  remain unchanged.
-- **Cache data:** process-local Caffeine is not shared. Horizontal replicas can serve stale entries until TTL
-  or local eviction.
+- **Cache topology/configuration:** TTL and size are configurable. Changes to deployed values can
+  affect cache behavior and require operational review.
+- **Cache data:** process-local Caffeine is not shared. Cached entries are revalidated against the
+  database; replica lag and database outages remain deployment risks.
 - **Analytics:** adding identity/IP/geography fields or exposing analytics to additional roles is
   security/privacy-sensitive and blocked by UD-003 through UD-006.
 - **Orchestrator:** changing workflow schemas, artifact contracts, or approval APIs may break YAMLs, CLI
   consumers, and existing `runs/`; version and migrate contracts before release.
 - **Cache consistency:** process-local entries can differ across replicas. Deactivation evicts only the
-  JVM that executes it; a peer can continue serving a cached entity until TTL or peer-local invalidation.
+  local cache; subsequent cache hits consult the authoritative database before returning a URL.
+  Requests already in flight and database replica consistency need separate consideration.
 - **Redirect authority:** adding cache-only active checks or bypassing `ShortUrl.isExpired` would change
   redirect semantics and could expose deactivated or expired links.
 - **Security boundary:** redirect destinations and analytics data are security-sensitive. URL scheme

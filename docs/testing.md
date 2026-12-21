@@ -28,6 +28,10 @@ are simulated provider-protocol evidence, not external live-provider evidence.
 
 ## Repository-local contract smokes
 
+- Cache consistency tests cover database-side deactivation and expiration after a cache hit,
+  deactivation through a separate service instance, changed destinations, cache read/write
+  failures, database-read failure and configured TTL/size behavior. The tests use one local
+  Spring/H2 environment, not independently deployed application processes.
 - `scripts/scenario_smoke.sh` runs all repository workflows with the mock provider and verifies the audit hash chain plus mock-only claim labeling. Mock output is orchestration demonstration evidence, not real agent engineering.
 - `workflows/local-engineering.yaml` and `workflows/local-brownfield.yaml` use the deterministic local engineering provider to write source-defined artifacts into per-task run workspaces and execute Python `unittest` suites. `workflows/ambiguous-local.yaml` safe-stops before implementation, then applies the exact human choice on resume. These are real local file/test executions, not LLM-generated or external live-provider runs; see `docs/local-engineering-scenarios.md`.
 - `scripts/restart_contract_smoke.sh` starts the application against a dedicated file H2 database, creates a URL, restarts the process against the same database, and verifies details and redirect persistence. The script is repository-local evidence and should be reported separately from JDK 21 clean-machine validation.

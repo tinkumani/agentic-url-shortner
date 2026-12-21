@@ -45,6 +45,7 @@ No clean-checkout or hosted-CI result is claimed.
 | 2026-12-20 (final local rerun) | shared dirty worktree | JDK 21/Maven environment + `bash scripts/restart_contract_smoke.sh` | Temurin JDK 21.0.13.1; Maven 3.9.11 | PASS; URL, redirect and analytics persisted across restart | script console |
 | 2026-12-20 (final local rerun) | shared dirty worktree | started JAR on port 18083, then `python3 scripts/reconcile_contract.py http://localhost:18083` | Temurin JDK 21.0.13.1; runtime `/v3/api-docs` | PASS; all five P0 routes matched controller, committed OpenAPI and runtime `/v3/api-docs` | script JSON |
 | 2026-12-20 (final local rerun) | shared dirty worktree | `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=orchestrator/src bash scripts/scenario_smoke.sh` | Python 3.13.2; mock provider | PASS protocol; greenfield `43c1b5f4b9c4`, brownfield `735d434be11c`, ambiguous `8bca65bfd222`, improvement `721e6d8fbeab`; mock/simulated only | corresponding `runs/<run-id>/` |
+| 2026-12-20 (cache consistency) | HEAD `3138145`; shared worktree with uncommitted changes | `mvn -B -f url-shortener/pom.xml test -q` | macOS; local Temurin JDK 21.0.13.1 and Maven 3.9.11 | PASS; 24 tests, 0 failures/errors/skips. Includes database-side deactivation/expiration and separate-service cache regression tests; not an independently deployed multi-process test. | Maven console |
 
 Commands should be rerun and this index updated for a clean checkout or hosted
 CI. Historical run directories under `runs/` are not current evidence unless

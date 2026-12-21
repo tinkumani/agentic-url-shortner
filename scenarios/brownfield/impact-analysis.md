@@ -19,12 +19,18 @@
 
 ## Consistency risks and controls
 
-- **Deactivation stale entry:** deactivate the URL through `UrlService`, then evict `redirectUrls/<code>`; database state remains authoritative and eviction failure does not make redirects unavailable.
-- **Expiration stale entry:** cached entries are checked against `Instant.now()` and evicted when expired.
+- **Deactivation stale entry:** deactivation evicts locally. Each cached lookup rechecks database
+  state, so a lookup whose read starts after a committed deactivation rejects the entry even when
+  peer caches or failed evictions retain it.
+- **Expiration stale entry:** the current database expiration is checked on each cached lookup;
+  changed cached metadata is refreshed before use.
 - **Analytics on cache hit:** analytics recording remains outside cache resolution, so redirects continue to persist click events.
 - **Cache failure:** cache operations are guarded and fall back to repository lookup.
 - **Cache key contract:** the short code is the cache key; a key-contract change invalidates cache design, implementation and consistency-test work while unrelated creation/analytics work can be preserved.
-- **Cache topology:** Caffeine is process-local; invalidation applies only to the current application instance. Redis/shared invalidation would be required for horizontal scaling.
+- **Cache topology:** Caffeine is process-local; eviction affects only the current instance.
+  Cross-instance correctness relies on all instances reading the authoritative database, not on
+  cache invalidation. In-flight requests, replica lag, database outages and multi-process deployment
+  need separate validation.
 
 ## Compatibility
 

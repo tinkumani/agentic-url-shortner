@@ -4,7 +4,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.cache.caffeine.CaffeineCacheManager;
 import org.springframework.http.*;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -30,6 +32,7 @@ class UrlShortenerIntegrationTest {
     @Autowired TestRestTemplate rest;
     @Autowired MockMvc mockMvc;
     @Autowired ShortUrlRepository repository;
+    @Autowired JdbcTemplate jdbc;
 
     @Test
     void createAndRetrieveUrl() {
@@ -92,6 +95,60 @@ class UrlShortenerIntegrationTest {
 
         rest.delete("/api/v1/urls/" + code);
         mockMvc.perform(get("/" + code)).andExpect(status().isGone());
+    }
+
+    @Test
+    void cachedRedirectObservesDeactivationCommittedOutsideThisInstance() throws Exception {
+        ShortUrl url = repository.saveAndFlush(new ShortUrl(
+            "externally_disabled", "https://example.com/external", null, null));
+
+        mockMvc.perform(get("/externally_disabled")).andExpect(status().isFound());
+        jdbc.update("UPDATE short_urls SET is_active = FALSE WHERE id = ?", url.getId());
+
+        mockMvc.perform(get("/externally_disabled")).andExpect(status().isGone());
+        assertThat(jdbc.queryForObject(
+            "SELECT COUNT(*) FROM click_events WHERE short_url_id = ?", Long.class, url.getId()))
+            .isEqualTo(1L);
+    }
+
+    @Test
+    void deactivationThroughAnotherServiceInvalidatesCachedRedirect() throws Exception {
+        repository.saveAndFlush(new ShortUrl(
+            "separate_instance", "https://example.com/separate", null, null));
+        UrlService otherInstance = new UrlService(
+            repository, new CaffeineCacheManager("redirectUrls"), jdbc);
+
+        mockMvc.perform(get("/separate_instance")).andExpect(status().isFound());
+        otherInstance.deactivate("separate_instance");
+
+        mockMvc.perform(get("/separate_instance")).andExpect(status().isGone());
+    }
+
+    @Test
+    void cachedRedirectObservesExpirationChangedOutsideThisInstance() throws Exception {
+        ShortUrl url = repository.saveAndFlush(new ShortUrl(
+            "externally_expired", "https://example.com/external-expiry", null, null));
+
+        mockMvc.perform(get("/externally_expired")).andExpect(status().isFound());
+        jdbc.update("UPDATE short_urls SET expires_at = ? WHERE id = ?",
+            java.sql.Timestamp.from(Instant.now().minusSeconds(10)), url.getId());
+
+        mockMvc.perform(get("/externally_expired")).andExpect(status().isGone());
+    }
+
+    @Test
+    void cachedRedirectRefreshesChangedDestination() throws Exception {
+        ShortUrl url = repository.saveAndFlush(new ShortUrl(
+            "externally_updated", "https://example.com/old", null, null));
+
+        mockMvc.perform(get("/externally_updated"))
+            .andExpect(header().string("Location", "https://example.com/old"));
+        jdbc.update("UPDATE short_urls SET original_url = ? WHERE id = ?",
+            "https://example.com/new", url.getId());
+
+        mockMvc.perform(get("/externally_updated"))
+            .andExpect(status().isFound())
+            .andExpect(header().string("Location", "https://example.com/new"));
     }
 
     @Test

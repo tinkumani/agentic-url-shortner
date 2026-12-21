@@ -21,6 +21,52 @@
     "workflows/ambiguous-local.yaml"
   ],
   "schema_note": "Repository-local JSON structure; no machine-readable schema is present. References are repository-relative paths or executable evidence.",
+  "interview_requirement_categories": {
+    "green_explicit": {
+      "summary": "Direct URL-shortener behaviors that define the core prototype.",
+      "requirements": [
+        "Create a short URL from a valid HTTP(S) URL.",
+        "Redirect active, unexpired short URLs to the original URL.",
+        "Keep generated codes and custom aliases unique.",
+        "Validate unsupported schemes and malformed destinations.",
+        "Support expiration and soft deactivation.",
+        "Expose implemented analytics and operational behavior.",
+        "Support the documented API, persistence and testing surfaces."
+      ],
+      "normalized_requirement_ids": ["REQ-A-001", "REQ-A-002", "REQ-A-003", "REQ-A-004", "REQ-A-005", "REQ-A-006", "REQ-A-007", "REQ-A-008", "REQ-A-009"]
+    },
+    "brown_implied": {
+      "summary": "Standard assumptions that must be stated and confirmed rather than inferred as production facts.",
+      "requirements": [
+        "Confirm the authoritative redirect status and HTTP 301/302/307/308 tradeoff.",
+        "Assume availability and low latency are important unless another priority is specified.",
+        "Define expiration or retention policy.",
+        "Apply abuse prevention, rate limiting, observability and reliability controls.",
+        "Record daily shortenings, redirect volume, read/write ratio, latency and availability assumptions.",
+        "Keep cache failures from becoming redirect outages.",
+        "Keep caching database-authoritative for deactivation and expiration.",
+        "Distinguish process-local controls from distributed production controls."
+      ],
+      "normalized_requirement_ids": ["REQ-B-001", "REQ-B-002", "REQ-B-003", "REQ-B-004", "REQ-A-007", "REQ-A-008"],
+      "evidence_boundary": "Scale targets and production SLO/load evidence are not established by source code or unit tests."
+    },
+    "ambiguous": {
+      "summary": "Open-ended areas that require human clarification because they change API, persistence, authorization or privacy design.",
+      "requirements": [
+        "Confirm custom-alias reservation, ownership, transfer and account/tenant authority.",
+        "Confirm expiration, deletion, activation and retention semantics.",
+        "Confirm scale, retention period and availability target.",
+        "Confirm which analytics events and dimensions are collected.",
+        "Confirm authentication and tenant/account ownership.",
+        "Determine whether geographic redirects, previews, QR codes or bulk APIs are in scope.",
+        "Confirm analytics and IP/privacy, consent, retention, minimization and access controls.",
+        "Confirm abuse-prevention and identifier/collision-handling policies."
+      ],
+      "normalized_requirement_ids": ["REQ-C-001", "REQ-A-002", "REQ-A-003", "REQ-A-004", "REQ-A-006"],
+      "unresolved_decision_ids": ["UD-001", "UD-002", "UD-003", "UD-004", "UD-005", "UD-006", "UD-007", "UD-008", "UD-009", "UD-010", "UD-011"],
+      "safe_stop_policy": "Affected implementation may proceed only after explicit human decisions are bound to the relevant artifact version."
+    }
+  },
   "requirements": [
     {
       "id": "REQ-A-001",
@@ -456,6 +502,26 @@
       "id": "ASM-004",
       "statement": "The implemented create rate limit is process-local: 10 requests per remote address per 60 seconds.",
       "source_ref": "docs/api.md"
+    },
+    {
+      "id": "ASM-005",
+      "statement": "No production scale or service-level target is established by the repository.",
+      "source_ref": "docs/system-design-requirements.md"
+    },
+    {
+      "id": "ASM-006",
+      "statement": "Authentication and tenant/account ownership are not included in the implemented baseline.",
+      "source_ref": "requirements/normalized-requirements.json"
+    },
+    {
+      "id": "ASM-007",
+      "statement": "Geographic redirects, link previews, QR codes and bulk/API access are not confirmed as in-scope features.",
+      "source_ref": "docs/system-design-requirements.md"
+    },
+    {
+      "id": "ASM-008",
+      "statement": "Process-local rate limiting and abuse controls are not evidence of distributed production abuse prevention.",
+      "source_ref": "docs/limitations.md"
     }
   ],
   "risks": [
@@ -526,6 +592,30 @@
       "id": "UD-007",
       "summary": "Custom-alias reservation, claiming, ownership, and account/tenant authority.",
       "owner": "repository/project owner",
+      "human_approval_required": true
+    },
+    {
+      "id": "UD-008",
+      "summary": "Scale, retention, availability, latency, throughput, and storage-lifetime targets.",
+      "owner": "repository/project owner and operations owner",
+      "human_approval_required": true
+    },
+    {
+      "id": "UD-009",
+      "summary": "Authentication, private-link policy, tenant/account ownership, and authorization model.",
+      "owner": "repository/project/security owner",
+      "human_approval_required": true
+    },
+    {
+      "id": "UD-010",
+      "summary": "Whether geographic redirects, link previews, QR codes, or bulk/API access are in scope.",
+      "owner": "repository/project owner",
+      "human_approval_required": true
+    },
+    {
+      "id": "UD-011",
+      "summary": "Identifier-generation, reserved-alias, collision-retry, abuse-detection, blacklist, and distributed-rate-limit policy.",
+      "owner": "repository/project/security owner",
       "human_approval_required": true
     }
   ]

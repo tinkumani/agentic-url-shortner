@@ -18,8 +18,9 @@ The orchestrator and application are independently runnable.
 - `ShortUrlRepository` supplies JPA persistence and short-code/idempotency-key lookup.
 - H2 stores application data through JPA/Flyway. The default file database is configured in
   `application.yml`; tests use their test profile.
-- Caffeine's `redirectUrls` cache is a process-local redirect optimization. Cache/provider failures
-  fall back to repository lookup, and deactivation evicts the code.
+- Caffeine's `redirectUrls` cache is process-local. Each cache hit rechecks the ID, destination,
+  active status and expiration against the database; a changed entry is reloaded. Cache failures
+  fall back to a full repository lookup, and deactivation evicts the local entry.
 - Cache TTL and maximum size come from `app.cache.ttl-seconds` and
   `app.cache.maximum-size`; the defaults are 60 seconds and 10,000 entries.
 - `CreateRateLimitFilter` applies a process-local 10 POSTs-per-60-second limit per remote address
@@ -43,8 +44,12 @@ atomically and append-only audit events are written per run.
 
 ## Boundaries and limitations
 
-The cache is single-node and not a distributed cache. Storage and run state are local/process
-concerns; no production authentication, authorization, or multi-instance coordination is claimed.
+The cache is single-node and not a distributed cache. Every hit depends on an authoritative database
+read, trading cache-only availability and some performance for post-commit consistency. Requests
+already in flight when deactivation commits can still complete; actual multi-process behavior,
+database failover and production-scale performance have not been independently validated.
+Storage and run state are local/process concerns; no production authentication, authorization,
+or multi-instance coordination is claimed.
 Known outstanding and simulated items are tracked in `limitations.md`.
 
 ## Known gaps

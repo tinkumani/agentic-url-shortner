@@ -58,12 +58,44 @@ This report records unresolved decisions, assumptions, and risks evidenced by re
 - **Human owner:** Repository/project owner.
 - **Effect:** Alias format and uniqueness are explicit, but reservation authority is unresolved.
 
+### UD-008: Scale, retention, availability, and latency
+
+- **Sources:** `docs/system-design-requirements.md`; `requirements/brownfield.md`
+- **Decision needed:** Confirm daily shortenings, redirect and read/write volume, desired latency, availability target, retention period and storage lifetime.
+- **Human owner:** Repository/project owner and operations owner.
+- **Effect:** Capacity, caching, database, retention and performance decisions remain unbounded.
+
+### UD-009: Authentication and tenant/account ownership
+
+- **Sources:** `docs/system-design-requirements.md`; `docs/security.md`
+- **Decision needed:** Confirm whether authentication is required and whether links or analytics are owned by users or tenants.
+- **Human owner:** Repository/project/security owner.
+- **Effect:** Alias claiming, private links, analytics authorization and tenant isolation remain unresolved.
+
+### UD-010: Extended URL-shortener feature scope
+
+- **Sources:** `docs/system-design-requirements.md`
+- **Decision needed:** Confirm whether geographic redirects, link previews, QR codes or bulk/API access are in scope.
+- **Human owner:** Repository/project owner.
+- **Effect:** Schema, API, storage, operational and security scope remain open for these optional features.
+
+### UD-011: Abuse and collision policy
+
+- **Sources:** `docs/system-design-requirements.md`; `docs/api.md`
+- **Decision needed:** Confirm identifier-generation policy, reserved aliases, collision retries, abuse detection, blacklist rules and distributed rate-limit policy.
+- **Human owner:** Repository/project/security owner.
+- **Effect:** Link creation, collision handling and abuse controls are only partially defined.
+
 ## Assumptions
 
 - **ASM-001:** HTTP 302 is the application default and is represented in the committed OpenAPI; this does not resolve UD-001.
 - **ASM-002:** Scenario A is the cache-free baseline and caching belongs to Scenario B; this follows the repository scenario separation.
 - **ASM-003:** Java 21/Spring Boot and Python 3.11+ are documented targets, and H2 is used for development and tests.
 - **ASM-004:** The create rate limit is process-local: 10 requests per remote address per 60 seconds.
+- **ASM-005:** No production scale or service-level target is established by the repository.
+- **ASM-006:** Authentication and tenant/account ownership are not included in the implemented baseline.
+- **ASM-007:** Geographic redirects, previews, QR codes and bulk/API access are not confirmed as in-scope features.
+- **ASM-008:** Process-local abuse controls are not evidence of distributed abuse prevention.
 
 No assumption is an approval or replacement for an unresolved human decision.
 
@@ -90,8 +122,12 @@ No assumption is an approval or replacement for an unresolved human decision.
 - UD-003 through UD-006 require human privacy/security/compliance ownership. Scenario C implementation remains stopped until those decisions are supplied and bound to downstream artifacts.
 - UD-001 and UD-007 require repository/project owner decisions.
 - UD-002 requires a project/owner retention and lifecycle decision.
+- UD-008 requires scale, availability, latency, and retention decisions.
+- UD-009 requires authentication and tenant/account ownership decisions.
+- UD-010 requires confirmation of optional geographic redirects, previews, QR codes, or bulk/API scope.
+- UD-011 requires abuse, collision, identifier, blacklist, and distributed-rate-limit decisions.
 - No security, privacy, or compliance decision is selected by this report.
 
 ## Internal consistency
 
-The normalized JSON records every unresolved decision from UD-001 through UD-007. Scenario C requirements link UD-003 through UD-006. Every normalized requirement has a repository-relative source reference or explicitly records that no unresolved decision applies.
+The normalized JSON records every unresolved decision from UD-001 through UD-011. Scenario C requirements link UD-003 through UD-006. Every normalized requirement has a repository-relative source reference or explicitly records that no unresolved decision applies.

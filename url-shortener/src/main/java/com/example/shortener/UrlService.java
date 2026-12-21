@@ -7,6 +7,8 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.net.URI;
 import java.security.SecureRandom;
@@ -18,9 +20,11 @@ import java.util.Map;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Objects;
 
 @Service
 public class UrlService {
+    private static final Logger log = LoggerFactory.getLogger(UrlService.class);
     private static final String ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
     private final ShortUrlRepository repository;
     private final CacheManager cacheManager;
@@ -140,7 +144,8 @@ public class UrlService {
 
     @Transactional
     public void deactivate(String code) {
-        ShortUrl url = getActive(code);
+        ShortUrl url = repository.findByShortCode(code).orElseThrow(NotFoundException::new);
+        requireActive(url);
         url.deactivate();
         repository.save(url);
         evict(code);
@@ -148,41 +153,67 @@ public class UrlService {
 
     private ShortUrl getActive(String code) {
         ShortUrl url = findForRedirect(code);
-        if (url.isExpired(Instant.now())) throw new GoneException();
-        if (!url.isActive()) throw new GoneException();
+        requireActive(url);
         return url;
     }
 
+    private void requireActive(ShortUrl url) {
+        if (url.isExpired(Instant.now())) throw new GoneException();
+        if (!url.isActive()) throw new GoneException();
+    }
+
     private ShortUrl findForRedirect(String code) {
-        Cache cache = cacheManager.getCache("redirectUrls");
+        Cache cache = redirectCache();
         if (cache != null) {
+            ShortUrl cached;
             try {
-                ShortUrl cached = cache.get(code, ShortUrl.class);
-                if (cached != null) {
-                    if (cached.isExpired(Instant.now())) {
-                        cache.evict(code);
-                    } else {
-                        return cached;
-                    }
-                }
-                ShortUrl loaded = repository.findByShortCode(code).orElseThrow(NotFoundException::new);
-                cache.put(code, loaded);
-                return loaded;
+                cached = cache.get(code, ShortUrl.class);
             } catch (RuntimeException ex) {
-                // Cache/provider failures must not make redirect resolution unavailable.
+                log.warn("Redirect cache read failed; falling back to the database", ex);
                 return repository.findByShortCode(code).orElseThrow(NotFoundException::new);
             }
+            if (cached != null) {
+                ShortUrlRepository.RedirectState state = repository.findRedirectState(code)
+                    .orElseThrow(NotFoundException::new);
+                if (!state.getActive()
+                    || (state.getExpiresAt() != null && !state.getExpiresAt().isAfter(Instant.now()))) {
+                    throw new GoneException();
+                }
+                if (Objects.equals(state.getId(), cached.getId())
+                    && Objects.equals(state.getOriginalUrl(), cached.getOriginalUrl())
+                    && Objects.equals(state.getExpiresAt(), cached.getExpiresAt())
+                    && cached.isActive()) {
+                    return cached;
+                }
+            }
         }
-        return repository.findByShortCode(code).orElseThrow(NotFoundException::new);
+        ShortUrl loaded = repository.findByShortCode(code).orElseThrow(NotFoundException::new);
+        if (cache != null) {
+            try {
+                cache.put(code, loaded);
+            } catch (RuntimeException ex) {
+                log.warn("Redirect cache write failed; using the database result", ex);
+            }
+        }
+        return loaded;
+    }
+
+    private Cache redirectCache() {
+        try {
+            return cacheManager.getCache("redirectUrls");
+        } catch (RuntimeException ex) {
+            log.warn("Redirect cache unavailable; using the database", ex);
+            return null;
+        }
     }
 
     private void evict(String code) {
-        Cache cache = cacheManager.getCache("redirectUrls");
+        Cache cache = redirectCache();
         if (cache != null) {
             try {
                 cache.evict(code);
-            } catch (RuntimeException ignored) {
-                // Database remains authoritative; cache eviction failures are not redirect outages.
+            } catch (RuntimeException ex) {
+                log.warn("Redirect cache eviction failed; cached entries will be revalidated", ex);
             }
         }
     }
