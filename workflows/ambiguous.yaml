@@ -4,7 +4,7 @@ entry_gates:
     tasks: [REQUIREMENT_NORMALIZATION]
 exit_gates:
   - id: human-privacy-exit
-    tasks: [PRIVACY_CLARIFICATION]
+    tasks: [IMPLEMENTATION, TESTING, DOCUMENTATION, SECURITY_REVIEW, FINAL_QC_APPROVAL]
 tasks:
   - id: REQUIREMENT_NORMALIZATION
     depends_on: []
@@ -13,3 +13,12 @@ tasks:
     requires_approval: true
   - id: IMPLEMENTATION
     depends_on: [PRIVACY_CLARIFICATION]
+  - id: TESTING
+    depends_on: [IMPLEMENTATION]
+  - id: DOCUMENTATION
+    depends_on: [PRIVACY_CLARIFICATION, IMPLEMENTATION, TESTING]
+  - id: SECURITY_REVIEW
+    depends_on: [TESTING]
+  - id: FINAL_QC_APPROVAL
+    depends_on: [DOCUMENTATION, SECURITY_REVIEW]
+    requires_approval: true

@@ -1,0 +1,125 @@
+scenario: ambiguous-local
+execution_type: deterministic-local-engineering
+entry_gates:
+  - id: ambiguity-entry
+    tasks: [REQUIREMENT_NORMALIZATION]
+exit_gates:
+  - id: release-exit
+    tasks: [RELEASE_READINESS, HUMAN_RELEASE_APPROVAL]
+tasks:
+  - id: REQUIREMENT_NORMALIZATION
+    depends_on: []
+    autonomy_level: L1
+    workspace_write_paths: [ambiguity.md]
+    local_files:
+      ambiguity.md: |
+        # Privacy ambiguity requiring a human decision
+
+        Product intent requests click analytics but does not state whether the
+        referrer should be stored. This decision changes personal-data
+        collection. Implementation must safe-stop until a reviewer chooses
+        `track_referrer=yes` or `track_referrer=no`.
+
+  - id: PRIVACY_DECISION
+    depends_on: [REQUIREMENT_NORMALIZATION]
+    requires_approval: true
+    autonomy_level: L1
+
+  - id: IMPLEMENTATION
+    depends_on: [PRIVACY_DECISION]
+    inputs: [REQUIREMENT_NORMALIZATION]
+    autonomy_level: L2
+    decision_contract:
+      source_task: PRIVACY_DECISION
+      key: track_referrer
+      choices: ["yes", "no"]
+      output_path: engineering/privacy-decision.json
+    workspace_write_paths: [engineering/**]
+    local_files:
+      engineering/__init__.py: ""
+      engineering/privacy_policy.py: |
+        import json
+        from pathlib import Path
+
+
+        def capture_referrer(referrer):
+            decision = json.loads(
+                Path(__file__).with_name("privacy-decision.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+            if decision["key"] != "track_referrer":
+                raise ValueError("unexpected privacy decision")
+            return referrer if decision["value"] == "yes" else None
+      engineering/test_privacy_policy.py: |
+        import json
+        import unittest
+        from pathlib import Path
+
+        from engineering.privacy_policy import capture_referrer
+
+
+        class PrivacyDecisionTests(unittest.TestCase):
+            def test_implementation_obeys_recorded_human_decision(self):
+                decision = json.loads(
+                    Path(__file__).with_name("privacy-decision.json").read_text(
+                        encoding="utf-8"
+                    )
+                )
+                self.assertIn(decision["value"], {"yes", "no"})
+                referrer = "https://source.example/"
+                expected = referrer if decision["value"] == "yes" else None
+                self.assertEqual(capture_referrer(referrer), expected)
+
+
+        if __name__ == "__main__":
+            unittest.main()
+
+  - id: TESTING
+    depends_on: [IMPLEMENTATION]
+    inputs: [IMPLEMENTATION]
+    autonomy_level: L2
+    workspace_write_paths: [local-validation.json]
+    test_discovery:
+      start_dir: engineering
+      pattern: test_*.py
+    validation_report: local-validation.json
+
+  - id: DOCUMENTATION
+    depends_on: [IMPLEMENTATION, TESTING]
+    input_artifacts:
+      implementation: IMPLEMENTATION
+      validation: TESTING
+    autonomy_level: L1
+    workspace_write_paths: [privacy-decision.md]
+    local_files:
+      privacy-decision.md: |
+        # Resolved privacy decision
+
+        The value in `engineering/privacy-decision.json` comes from a
+        human approval rationale (`track_referrer=yes` or `track_referrer=no`).
+        The implementation reads that recorded choice, and the orchestrated
+        test suite verifies that captured referrer data follows it. This is a
+        local deterministic exercise, not a live-provider run.
+
+  - id: RELEASE_READINESS
+    depends_on: [TESTING, DOCUMENTATION]
+    input_artifacts:
+      test_artifacts: TESTING
+      docs_artifacts: DOCUMENTATION
+    autonomy_level: L1
+    required_files:
+      - ambiguity.md
+      - engineering/privacy-decision.json
+      - engineering/privacy_policy.py
+      - engineering/test_privacy_policy.py
+      - privacy-decision.md
+      - local-validation.json
+    required_validations: [local-validation.json]
+    readiness_report: release-readiness.json
+    workspace_write_paths: [release-readiness.json]
+
+  - id: HUMAN_RELEASE_APPROVAL
+    depends_on: [RELEASE_READINESS]
+    requires_approval: true
+    autonomy_level: L1

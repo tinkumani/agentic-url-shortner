@@ -72,11 +72,23 @@ class UrlShortenerIntegrationTest {
         assertThat(created.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         String code = created.getBody().shortCode();
 
-        mockMvc.perform(get("/" + code)).andExpect(status().isFound());
-        mockMvc.perform(get("/" + code)).andExpect(status().isFound());
+        mockMvc.perform(get("/" + code)
+                .header("Referer", "https://referrer.example/path")
+                .header("User-Agent", "Mobile integration-test"))
+            .andExpect(status().isFound());
+        mockMvc.perform(get("/" + code)
+                .header("Referer", "https://referrer.example/path")
+                .header("User-Agent", "Mobile integration-test"))
+            .andExpect(status().isFound());
         ResponseEntity<Map> analytics = rest.getForEntity("/api/v1/urls/" + code + "/analytics", Map.class);
         assertThat(analytics.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(((Number) analytics.getBody().get("totalClicks")).longValue()).isEqualTo(2);
+        Map clicksByDate = (Map) analytics.getBody().get("clicksByDate");
+        assertThat(clicksByDate.values().stream().mapToLong(value -> ((Number) value).longValue()).sum())
+            .isEqualTo(2);
+        assertThat(((Map) analytics.getBody().get("referrerDistribution"))
+            .get("https://referrer.example/path")).isEqualTo(2);
+        assertThat(((Map) analytics.getBody().get("userAgentDistribution")).get("mobile")).isEqualTo(2);
 
         rest.delete("/api/v1/urls/" + code);
         mockMvc.perform(get("/" + code)).andExpect(status().isGone());

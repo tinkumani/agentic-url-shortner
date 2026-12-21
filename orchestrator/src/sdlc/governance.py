@@ -64,6 +64,18 @@ class PolicyEngine:
     def validate_result(self, result, task=None):
         autonomy = self._load("autonomy.yaml")
         allowed_paths = autonomy.get("allowed_write_paths", [])
+        workspace_files = result.get("workspace_files", []) if isinstance(result, dict) else []
+        if not isinstance(workspace_files, list):
+            raise PolicyViolation("workspace_files must be a list")
+        for path in workspace_files:
+            if not isinstance(path, str):
+                raise PolicyViolation(f"workspace file path must be text: {path!r}")
+            normalized = posixpath.normpath(path.replace("\\", "/"))
+            if normalized in ("", ".", "..") or normalized.startswith("../") or normalized.startswith("/"):
+                raise PolicyViolation(f"workspace file escapes its task workspace: {path}")
+            task_paths = task.get("workspace_write_paths", []) if task else []
+            if not task_paths or not any(fnmatch.fnmatch(normalized, pattern) for pattern in task_paths):
+                raise PolicyViolation(f"workspace file is outside task workspace_write_paths: {path}")
         for path in result.get("modified_files", []) if isinstance(result, dict) else []:
             normalized = posixpath.normpath(str(path).replace("\\", "/"))
             if normalized == ".." or normalized.startswith("../") or normalized.startswith("/") or normalized == ".":

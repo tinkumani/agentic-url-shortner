@@ -4,7 +4,7 @@ entry_gates:
     tasks: [INSPECT_BASELINE]
 exit_gates:
   - id: brownfield-regression-exit
-    tasks: [IMPLEMENT_CACHE, CACHE_REGRESSION_TEST, DOCUMENTATION]
+    tasks: [IMPLEMENT_CACHE, CACHE_REGRESSION_TEST, SECURITY_REVIEW, DOCUMENTATION, FINAL_QC_APPROVAL]
 tasks:
   - id: INSPECT_BASELINE
     depends_on: []
@@ -13,9 +13,25 @@ tasks:
   - id: CACHE_DESIGN
     depends_on: [IMPACT_ANALYSIS]
     requires_approval: true
+    autonomy_level: L2
+    agent_contract:
+      version: "1"
+      role: "brownfield-architect"
+      goal: "Design a cache enhancement while preserving the baseline contract"
+      bounded_context: ["baseline module", "impact analysis", "existing API"]
+      allowed_inputs: ["baseline", "tests", "architecture"]
+      declared_outputs: ["cache design", "rollback plan"]
+      acceptance_criteria: ["Baseline behavior preserved", "Rollback is defined", "Failure modes covered"]
+      allowed_actions: ["analyze", "write workspace design"]
+      resource_limits: {timeout_seconds: 120, max_output_files: 10}
   - id: IMPLEMENT_CACHE
     depends_on: [CACHE_DESIGN]
   - id: CACHE_REGRESSION_TEST
     depends_on: [CACHE_DESIGN]
   - id: DOCUMENTATION
     depends_on: [IMPLEMENT_CACHE, CACHE_REGRESSION_TEST]
+  - id: SECURITY_REVIEW
+    depends_on: [CACHE_REGRESSION_TEST]
+  - id: FINAL_QC_APPROVAL
+    depends_on: [DOCUMENTATION, SECURITY_REVIEW]
+    requires_approval: true

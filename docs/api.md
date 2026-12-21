@@ -16,7 +16,7 @@ The application base URL is `http://localhost:8080` in the default configuration
 ```
 
 `originalUrl` is required, at most 2048 characters, and must be an absolute HTTP(S) URL.
-`customAlias` is optional and, when supplied, must match `[A-Za-z0-9_-]{3,64}` and be unused.
+`customAlias` is optional and, when supplied, is trimmed and must match `[A-Za-z0-9_-]{3,64}` and be unused.
 `expiresAt` is optional and, when supplied, must be a future instant. The successful response is
 201 with `ShortUrlResponse`.
 
@@ -32,7 +32,8 @@ conflict, 429 create rate limit exceeded.
 
 ## Redirect
 
-`GET /{code}` returns 302 with `Location: <originalUrl>` for an active URL. Optional
+`GET /{code}` returns the configured redirect status with `Location: <originalUrl>` for an active URL.
+The default status is 302; `app.redirect-status` supports 301, 302, 307, or 308. Optional
 `Referer`, `User-Agent`, and `X-Correlation-ID` headers are accepted and analytics may record
 truncated values. It returns 404 for unknown codes and 410 for inactive or expired codes.
 

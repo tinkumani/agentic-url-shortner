@@ -1,6 +1,6 @@
 # ADR 001: Process-local Caffeine Cache for Redirects
 
-- Status: Accepted as evidenced in the working branch; proposed for long-term deployment needs owner review.
+- Status: Implemented on the working branch; proposed architecture, not approved for deployment.
 - Date: 2026-12-20
 
 ## Context
@@ -39,3 +39,4 @@ consistency semantics and is incompatible with a single-instance invalidation gu
 
 Adoption of shared-cache or guaranteed cross-instance invalidation is an architecture/security/operations
 decision requiring approval. The process-local implementation should not be represented as that guarantee.
+No cache consistency, availability, or cache-failure risk is accepted by this ADR.

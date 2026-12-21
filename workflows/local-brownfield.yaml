@@ -1,0 +1,195 @@
+scenario: local-brownfield
+execution_type: deterministic-local-engineering
+entry_gates:
+  - id: baseline-entry
+    tasks: [INSPECT_BASELINE]
+exit_gates:
+  - id: enhancement-exit
+    tasks: [RELEASE_READINESS, HUMAN_RELEASE_APPROVAL]
+tasks:
+  - id: INSPECT_BASELINE
+    depends_on: []
+    autonomy_level: L1
+    workspace_write_paths: [engineering/**, local-validation.json]
+    local_files:
+      engineering/__init__.py: ""
+      engineering/analytics.py: |
+        import threading
+
+
+        class ClickAnalytics:
+            def __init__(self):
+                self._clicks = 0
+                self._lock = threading.Lock()
+
+            def record_click(self):
+                with self._lock:
+                    self._clicks += 1
+
+            def summary(self):
+                with self._lock:
+                    return {"clicks": self._clicks}
+      engineering/test_analytics.py: |
+        import unittest
+
+        from engineering.analytics import ClickAnalytics
+
+
+        class BaselineAnalyticsTests(unittest.TestCase):
+            def test_existing_click_counter_contract(self):
+                analytics = ClickAnalytics()
+                analytics.record_click()
+                analytics.record_click()
+                self.assertEqual(analytics.summary(), {"clicks": 2})
+
+
+        if __name__ == "__main__":
+            unittest.main()
+    test_discovery:
+      start_dir: engineering
+      pattern: test_*.py
+    validation_report: local-validation.json
+
+  - id: IMPACT_ANALYSIS
+    depends_on: [INSPECT_BASELINE]
+    inputs: [INSPECT_BASELINE]
+    autonomy_level: L1
+    workspace_write_paths: [impact-analysis.md]
+    local_files:
+      impact-analysis.md: |
+        # Brownfield impact analysis
+
+        Baseline contract: `ClickAnalytics.record_click()` increments the total
+        and `summary()` returns the click count. Enhancement: optionally group
+        click counts by referring host while preserving the no-argument call.
+        Impacted module: `engineering/analytics.py`. Impacted API/data flow:
+        click event -> URL parse -> lower-cased host aggregate -> analytics
+        summary. Tests must protect the existing contract and reject unsafe or
+        malformed referrers. Privacy constraint: store only host aggregates,
+        never the full referrer path, query, or fragment.
+
+  - id: CHANGE_APPROVAL
+    depends_on: [IMPACT_ANALYSIS]
+    requires_approval: true
+    autonomy_level: L1
+
+  - id: IMPLEMENT_ANALYTICS
+    depends_on: [CHANGE_APPROVAL]
+    inputs: [INSPECT_BASELINE, IMPACT_ANALYSIS]
+    autonomy_level: L2
+    workspace_write_paths: [engineering/analytics.py, engineering/test_analytics.py]
+    local_files:
+      engineering/analytics.py: |
+        import threading
+        from collections import Counter
+        from urllib.parse import urlsplit
+
+
+        class ClickAnalytics:
+            def __init__(self):
+                self._clicks = 0
+                self._referrer_hosts = Counter()
+                self._lock = threading.Lock()
+
+            def record_click(self, referrer=None):
+                host = None
+                if isinstance(referrer, str):
+                    try:
+                        parsed = urlsplit(referrer)
+                        _ = parsed.port
+                        if (parsed.scheme in {"http", "https"} and parsed.hostname
+                                and parsed.username is None and parsed.password is None):
+                            host = parsed.hostname.lower()
+                    except ValueError:
+                        pass
+                with self._lock:
+                    self._clicks += 1
+                    if host:
+                        self._referrer_hosts[host] += 1
+
+            def summary(self):
+                with self._lock:
+                    result = {"clicks": self._clicks}
+                    if self._referrer_hosts:
+                        result["referrer_hosts"] = dict(
+                            sorted(self._referrer_hosts.items())
+                        )
+                    return result
+      engineering/test_analytics.py: |
+        import unittest
+
+        from engineering.analytics import ClickAnalytics
+
+
+        class ClickAnalyticsTests(unittest.TestCase):
+            def test_baseline_no_argument_contract_remains_valid(self):
+                analytics = ClickAnalytics()
+                analytics.record_click()
+                self.assertEqual(analytics.summary()["clicks"], 1)
+
+            def test_aggregates_only_referrer_host(self):
+                analytics = ClickAnalytics()
+                analytics.record_click("https://Source.Example/path?q=private#fragment")
+                analytics.record_click("https://source.example/another-path")
+                self.assertEqual(
+                    analytics.summary(),
+                    {"clicks": 2, "referrer_hosts": {"source.example": 2}},
+                )
+
+            def test_ignores_unsafe_or_malformed_referrers(self):
+                analytics = ClickAnalytics()
+                analytics.record_click("javascript:alert(1)")
+                analytics.record_click("https://user:pass@example.test/private")
+                analytics.record_click("https://example.test:bad/path")
+                self.assertEqual(analytics.summary(), {"clicks": 3})
+
+
+        if __name__ == "__main__":
+            unittest.main()
+
+  - id: REGRESSION_TESTING
+    depends_on: [IMPLEMENT_ANALYTICS]
+    inputs: [IMPLEMENT_ANALYTICS]
+    autonomy_level: L2
+    workspace_write_paths: [local-validation.json]
+    test_discovery:
+      start_dir: engineering
+      pattern: test_*.py
+    validation_report: local-validation.json
+
+  - id: DOCUMENTATION
+    depends_on: [IMPLEMENT_ANALYTICS, REGRESSION_TESTING]
+    inputs: [REGRESSION_TESTING]
+    autonomy_level: L1
+    workspace_write_paths: [README.md]
+    local_files:
+      README.md: |
+        # Local brownfield analytics enhancement
+
+        The deterministic local workflow preserves the click-count baseline and
+        adds aggregation by normalized referring host. Full referrer paths,
+        query strings, and fragments are not retained. The change is an isolated
+        run-workspace artifact, not a modification to the repository's Java
+        application. `local-validation.json` contains the executed regression
+        test output.
+
+  - id: RELEASE_READINESS
+    depends_on: [REGRESSION_TESTING, DOCUMENTATION]
+    input_artifacts:
+      test_artifacts: REGRESSION_TESTING
+      docs_artifacts: DOCUMENTATION
+    autonomy_level: L1
+    required_files:
+      - engineering/analytics.py
+      - engineering/test_analytics.py
+      - impact-analysis.md
+      - README.md
+      - local-validation.json
+    required_validations: [local-validation.json]
+    readiness_report: release-readiness.json
+    workspace_write_paths: [release-readiness.json]
+
+  - id: HUMAN_RELEASE_APPROVAL
+    depends_on: [RELEASE_READINESS]
+    requires_approval: true
+    autonomy_level: L1

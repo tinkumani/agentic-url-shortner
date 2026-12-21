@@ -26,8 +26,11 @@ The redirect route in `UrlController` applies 302 (`SC_FOUND`) after `UrlService
 
 The working branch has a process-local Caffeine cache named `redirectUrls`, implemented in
 `url-shortener/src/main/java/com/example/shortener/CacheConfig.java` and read/written in `UrlService`.
-TTL and maximum size are fixed in Java (60 seconds and 10,000 entries); the cache configuration is not
-externalized through `application.yml`. Cache operations are guarded with database fallback.
+TTL and maximum size are supplied from `app.cache.ttl-seconds` and `app.cache.maximum-size` in
+`url-shortener/src/main/resources/application.yml`, with code defaults of 60 seconds and 10,000 entries in
+`CacheConfig.java`. Cache operations are guarded with database fallback. The cache is an optimization:
+`ShortUrlRepository` remains authoritative for URL state and the redirect path rechecks active/expired
+state after cache or database lookup.
 
 ### Orchestrator
 
@@ -82,6 +85,13 @@ against implemented code and not inferred from workflow YAML alone.
   security/privacy-sensitive and blocked by UD-003 through UD-006.
 - **Orchestrator:** changing workflow schemas, artifact contracts, or approval APIs may break YAMLs, CLI
   consumers, and existing `runs/`; version and migrate contracts before release.
+- **Cache consistency:** process-local entries can differ across replicas. Deactivation evicts only the
+  JVM that executes it; a peer can continue serving a cached entity until TTL or peer-local invalidation.
+- **Redirect authority:** adding cache-only active checks or bypassing `ShortUrl.isExpired` would change
+  redirect semantics and could expose deactivated or expired links.
+- **Security boundary:** redirect destinations and analytics data are security-sensitive. URL scheme
+  validation and correlation handling are in `UrlService` and the controller/filter; policy changes require
+  review rather than silent fallback.
 
 ## Explicit escalation
 
@@ -92,6 +102,8 @@ The following changes require human approval and are not accepted as risk:
 - Collection, retention, derivation, or disclosure of click identity/IP/geography/analytics data.
 - Any analytics authorization or exposure change.
 - Any shared-cache topology or invalidation protocol intended to change consistency across replicas.
+- Cache configuration or deployment changes that alter availability behavior, invalidate state, or affect
+  redirect latency across replicas. This architecture package does not approve a topology change.
 
 UD-001 and UD-007 are unresolved project-owner decisions. UD-003 through UD-006 are unresolved
 privacy/security/business decisions and trigger Scenario C safe-stop.

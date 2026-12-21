@@ -2,10 +2,13 @@
 
 This is the repository's evidence audit for the PDF assignment represented by
 [`MASTER_PROMPT.md`](../MASTER_PROMPT.md). The PDF file itself is not committed
-in this repository. `MASTER_PROMPT.md` is therefore treated as the detailed
-assignment source, while items are marked only when repository code,
-configuration, tests, or run artifacts provide evidence. An expanded proposal
-must not substitute for executable evidence.
+in this repository and was read locally, not sent to an external service.
+`MASTER_PROMPT.md` is an expanded planning document, not a substitute for the
+PDF or an authority for assessment scope. Stable PDF requirement IDs and
+coverage boundaries are maintained in [pdf-traceability.md](pdf-traceability.md);
+this broader audit retains historical prompt-level detail. Items are marked
+only when repository code, configuration, tests, or run artifacts provide
+evidence. An expanded proposal must not substitute for executable evidence.
 
 ## Status vocabulary
 
@@ -24,10 +27,9 @@ compliance.
 
 ## Assignment-source coverage
 
-The committed PDF assignment is not present; this repository has
-[`MASTER_PROMPT.md`](../MASTER_PROMPT.md), which expands the brief. The table
-below is a coverage index for the prompt, not a claim that the PDF and prompt
-are identical.
+The source PDF is not committed. The table below describes the expanded
+[`MASTER_PROMPT.md`](../MASTER_PROMPT.md), not a claim that its added detail
+matches or expands the PDF requirements.
 
 | Prompt section | Repository coverage |
 |---|---|
@@ -82,11 +84,11 @@ Coverage is listed as:
 
 | Area | Overall status | Assessment |
 |---|---|---|
-| URL-shortener prototype | **Implemented, partial validation** | A Spring Boot/H2/Flyway baseline with create, retrieve, redirect, deactivate and analytics-related code exists. The 2026-12-20 working tree based on commit `b40ec25eca73` passed 15 Java tests across four test classes. Persistence across restart and broader PDF/P0 edge cases are not fully demonstrated. |
-| Stateful orchestration | **Partial** | DAG validation, persistent JSON state, thread-pool scheduling, audit JSONL, policies and approval concepts exist. Durable recovery, complete transactional recovery, immutable artifact lineage and full governance are not complete. |
-| Greenfield scenario | **Mock/simulated** | Workflow, mock execution and summaries exist. The workflow is not evidence of real agent-generated end-to-end engineering. |
-| Brownfield scenario | **Implemented, partial validation** | The cache-free `v1-baseline`, real impact analysis, Caffeine implementation, cache consistency/fallback regressions, and selective replanning evidence exist; benchmark and independent clean-environment validation remain to be maintained. |
-| Ambiguous scenario | **Partial** | Ambiguity/safe-stop behavior exists, including tests; resume after a human decision and complete downstream revalidation need stronger evidence. |
+| URL-shortener prototype | **Implemented, partial validation** | A Spring Boot/H2/Flyway baseline exists. The 2026-12-20 local Temurin JDK 21.0.13.1/Maven 3.9.11 pass ran 17 Java tests; local HTTP and file-H2 restart smokes passed. Persistence across restart is observed locally; broader PDF/P0 edge cases and clean-checkout proof remain incomplete. |
+| Stateful orchestration | **Partial** | DAG validation, persistent JSON state, thread-pool scheduling, audit JSONL, policies, artifact file propagation, human approval and deterministic local test execution exist. Durable/security-isolated execution, provider-generated engineering, and full governance remain incomplete. |
+| Greenfield scenario | **Deterministic local engineering, partial** | `local-engineering` writes a Python domain module, docs and tests to an isolated run workspace; five local tests pass. Artifacts are workflow-source-defined, not LLM-generated or changes to the Java application. |
+| Brownfield scenario | **Deterministic local engineering, partial** | `local-brownfield` tests an isolated baseline, records impact, obtains approval, implements host aggregation and passes three regression tests. It does not modify the repository Java service. |
+| Ambiguous scenario | **Deterministic local decision/resume, partial** | `ambiguous-local` safe-stops before code, records a constrained human choice, resumes implementation and passes a local test; the reviewer is attributed by local UID, not enterprise identity. |
 | P1/P2 hardening | **Partial / Not demonstrated** | Retry and replanning primitives exist; complete fallback, rollback/workspace recovery, event metrics and Scenario D are not fully demonstrated. |
 
 This repository is a substantial working prototype, not a fully compliant P0/P1
@@ -96,8 +98,8 @@ implementation.
 
 | Requirement | Evidence | Status / evidence boundary |
 |---|---|---|
-| Spring Boot application builds/runs | [Root Maven wrapper](../mvnw), [application module](../url-shortener), [setup](setup.md) | **Implemented, partial validation**. In the 2026-12-20 working tree based on commit `b40ec25eca73`, `./mvnw test` passed 15 Java tests across four test classes (0 failures/errors/skips) in the observed run. |
-| Java 21/Spring Boot/H2/Flyway | [pom.xml](../pom.xml), [application.yml](../url-shortener/src/main/resources/application.yml), Flyway migrations | **Implemented, partial validation**. Test H2 startup and Flyway initialization were observed. Java 27 was used to validate Java 21-targeted code in this environment. |
+| Spring Boot application builds/runs | [Application module](../url-shortener), [setup](setup.md) | **Implemented, partial validation**. A local Temurin JDK 21/Maven 3 run passed 17 Java tests, HTTP smoke and file-H2 restart smoke; no clean-checkout or hosted-CI result is claimed. |
+| Java 21/Spring Boot/H2/Flyway | [pom.xml](../pom.xml), [application.yml](../url-shortener/src/main/resources/application.yml), Flyway migrations | **Implemented, partial validation**. JDK 21 test/H2/Flyway startup and local persistence restart evidence exist; a clean environment and runtime/OpenAPI comparison are outstanding. |
 | Create short URL | Controller/service/repository code and integration tests | **Partial**. Creation behavior exists; confirm all P0 edge cases and idempotency from the detailed prompt. |
 | Custom aliases and alias validation | Controller/service code and tests | **Implemented, partial validation**. |
 | Short-code generation/collision handling | Service/repository code | **Implemented, partial validation**; collision recovery should be verified independently and at scale. |
@@ -112,7 +114,7 @@ implementation.
 | Health/structured logging/correlation IDs | Application and framework configuration | **Partial / Not demonstrated**. |
 | OpenAPI/API documentation | Application/docs | **Partial / Not demonstrated**. |
 | Persistence across application restarts | Repository/database configuration | **Not demonstrated**. |
-| Clean-environment setup | [setup.md](setup.md), [README](../README.md), wrapper | **Partial**. Commands exist, but a clean-machine, end-to-end setup run is not maintained here. |
+| Clean-environment setup | [setup.md](setup.md), [README](../README.md), [environment check](../scripts/check_environment.sh) | **Partial**. A supported local JDK 21/Maven run exists, but clean-machine and hosted-CI setup evidence do not. |
 
 ## P0 URL-shortener test matrix
 

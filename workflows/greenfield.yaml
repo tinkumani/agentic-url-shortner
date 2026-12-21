@@ -8,6 +8,17 @@ exit_gates:
 tasks:
   - id: REQUIREMENT_ANALYSIS
     depends_on: []
+    autonomy_level: L2
+    agent_contract:
+      version: "1"
+      role: "requirements-engineer"
+      goal: "Normalize the URL-shortener request into measurable requirements"
+      bounded_context: "requirements and the public API contract"
+      allowed_inputs: ["requirements", "ambiguities", "acceptance criteria"]
+      declared_outputs: ["normalized requirements"]
+      acceptance_criteria: ["Every core API is specified", "Ambiguities have recorded decisions"]
+      allowed_actions: ["write workspace requirements"]
+      resource_limits: {timeout_seconds: 120, max_output_files: 10}
   - id: ARCHITECTURE
     depends_on: [REQUIREMENT_ANALYSIS]
   - id: TASK_PLANNING
@@ -16,16 +27,16 @@ tasks:
     depends_on: [TASK_PLANNING]
   - id: TEST_DESIGN
     depends_on: [TASK_PLANNING]
+  - id: SECURITY_REVIEW
+    depends_on: [IMPLEMENTATION, TEST_DESIGN]
   - id: DOCUMENTATION
     depends_on: [TASK_PLANNING]
   - id: INTEGRATION_TESTING
     depends_on: [IMPLEMENTATION, TEST_DESIGN, DOCUMENTATION]
-  - id: SECURITY_REVIEW
-    depends_on: [INTEGRATION_TESTING]
   - id: QUALITY_VALIDATION
-    depends_on: [SECURITY_REVIEW]
+    depends_on: [INTEGRATION_TESTING, SECURITY_REVIEW]
   - id: RELEASE_READINESS
-    depends_on: [QUALITY_VALIDATION]
+    depends_on: [INTEGRATION_TESTING, SECURITY_REVIEW, QUALITY_VALIDATION]
   - id: HUMAN_APPROVAL
     depends_on: [RELEASE_READINESS]
     requires_approval: true

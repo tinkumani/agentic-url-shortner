@@ -1,11 +1,12 @@
 # Demo Script
 
-1. Run `./mvnw test`.
-2. Run `cd orchestrator && PYTHONPATH=src python3 -m pytest -q`.
-3. Run `cd orchestrator && PYTHONPATH=src python3 -m sdlc run --scenario greenfield --provider mock`.
-4. Record the run ID printed by the CLI.
-5. Inspect `runs/<run-id>/state.json` and `runs/<run-id>/audit.jsonl`.
-6. Start the application with `./mvnw -pl url-shortener spring-boot:run`.
-7. Create a URL and retrieve, redirect and deactivate it using the API.
+1. Run `scripts/check_environment.sh`; use JDK 21 and Maven 3.
+2. Run `mvn -f url-shortener/pom.xml test`.
+3. Run `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=orchestrator/src python3 -m pytest -p no:cacheprovider -q orchestrator/tests`.
+4. Run the deterministic local workflow in [local-engineering-scenarios.md](local-engineering-scenarios.md), approve its release gate, and inspect its run-workspace source/tests and release manifest.
+5. Run `scripts/http_smoke.sh` and `scripts/restart_contract_smoke.sh` to exercise the Java service locally.
 
-Do not report Scenario B/C as complete unless their real implementation and evidence exist; this repository currently contains partial scenario workflows and mock task execution.
+Do not present deterministic source-defined runs as LLM/live-provider execution.
+The local brownfield exercise modifies its own baseline artifact, not the
+repository's Java service. External provider and hosted-CI evidence remain
+unavailable.

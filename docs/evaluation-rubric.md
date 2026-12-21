@@ -14,9 +14,9 @@ This table distinguishes executable evidence from remaining prompt scope. "Parti
 |---|---|---|
 | Runnable URL shortener | Partial | Maven module, Flyway/H2, REST and integration tests; analytics/rate limiting incomplete in breadth |
 | Architecture overview | Partial | `architecture.md`, `orchestration.md`, `governance.md`, `tradeoffs.md` |
-| Greenfield scenario | Partial | Workflow and shared-engine/mock execution/summaries exist; mock tasks are not real engineering agents |
-| Brownfield scenario | Partial | Caching implementation and workflow exist; baseline precondition and real impact/replan evidence are incomplete |
-| Ambiguous scenario | Partial | Ambiguous workflow and safe-stop test exist; human decision/resume flow is limited |
+| Greenfield scenario | Partial | Deterministic local workflow writes a Python domain component, docs and tests to an isolated run workspace and executes five tests; source is workflow-defined, not LLM-generated or the Java application |
+| Brownfield scenario | Partial | Deterministic local workflow runs a baseline, impact analysis, approved host-aggregation enhancement, and three regression tests in an isolated artifact; repository Java cache change remains separate |
+| Ambiguous scenario | Partial | Local workflow safe-stops, records `track_referrer=no`, resumes implementation and runs a test; reviewer is the local OS account, not an independent/SSO identity |
 | DAG validation | Implemented and tested | `graph.py` and orchestrator tests |
 | Parallel scheduling | Implemented and tested | ThreadPoolExecutor; wall-clock overlap test not complete |
 | Persistent state/restart | Implemented and tested | Atomic JSON writes and restart test |

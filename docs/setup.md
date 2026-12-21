@@ -3,14 +3,19 @@
 ## Primitives
 
 - Supported: JDK 21
-- The repository does not currently have JDK 21 installed in this development environment; Java 27 is not the supported reproducibility target and 27-only observations are not clean-JDK-21 evidence.
-- Maven 3 or the included Maven Wrapper
+- Maven 3 (the repository does not include a Maven wrapper)
 - Python 3.11+ and PyYAML/pytest for the orchestrator
 - An optional H2 file database for the default application profile
 
-Run `scripts/check_environment.sh` before setup. It fails closed unless `java` reports JDK 21 and Python 3.11+ is available.
+Run `scripts/setup_java_maven.sh` to install JDK 21 and Maven 3 using Homebrew
+or APT, then run `scripts/check_environment.sh`. The setup script reports
+unsupported package managers instead of silently continuing. CI pins Temurin
+JDK 21 and installs Maven 3 on Ubuntu. The environment check fails closed
+unless the active `java` reports JDK 21 and Maven 3 and Python 3.11+ is available.
 
-Example JDK 21 setup: install JDK 21 from a trusted distribution (for example Temurin/Eclipse Adoptium) and set `JAVA_HOME`/`PATH` to that installation. Example macOS/Adoptium layout:
+If neither package manager is available, install JDK 21 from a trusted
+distribution (for example Temurin/Eclipse Adoptium) and install Maven 3. Set
+`JAVA_HOME`/`PATH` to that installation. Example macOS/Adoptium layout:
 
 ```bash
 export JAVA_HOME=/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home
@@ -23,17 +28,14 @@ The exact JDK distribution/package name may vary by platform; pin JDK 21 in CI a
 ## URL shortener
 
 ```bash
-./mvnw test
-./mvnw -pl url-shortener spring-boot:run
+mvn -f url-shortener/pom.xml test
+mvn -f url-shortener/pom.xml spring-boot:run
 ```
 
 The application listens on `http://localhost:8080`. When launched from the repository root with
 the command above, the default H2 file database is rooted at `./data/url-shortener` (relative to
 the process working directory). Flyway applies `V1__baseline.sql`; `spring.jpa.hibernate.ddl-auto`
 is `validate`.
-
-Java 27 was used to execute the repository's Java 21-targeted build successfully. This does not
-change the project's Java 21 target.
 
 If a local H2 database schema history has a Flyway checksum mismatch after migrations have been
 changed, resolve it deliberately (for example, use a fresh database or run Flyway repair) before
@@ -46,6 +48,8 @@ OpenAPI/Swagger is provided by springdoc. With the application running:
 
 The committed [OpenAPI artifact](openapi.yaml) is normalized to the implementation's actual HTTP
 statuses and default server; runtime-generated output may differ in metadata/status details.
+The default redirect status is `302`. It can be changed to `301`, `307`, or `308` with
+`--app.redirect-status=<status>` or the `APP_REDIRECT_STATUS` environment variable.
 
 ## Orchestrator
 
@@ -58,27 +62,45 @@ PYTHONPATH=src python3 -m sdlc status --run-id <run-id>
 ```
 
 For an orchestrator run, use the run identifier printed by `run` in place of `<run-id>`.
+Set `SDLC_RUN_DIR` to change the run storage directory for every CLI command.
 
-Live provider adapters:
+Provider adapters (live adapters require real credentials; use no credentials
+for mock protocol tests):
 
 ```bash
 # Anthropic API
-ANTHROPIC_API_KEY=... ANTHROPIC_MODEL=claude-sonnet-4-20250514 \
-  (cd orchestrator && PYTHONPATH=src python3 -m sdlc run --scenario greenfield --provider anthropic)
+(cd orchestrator && ANTHROPIC_API_KEY=... ANTHROPIC_MODEL=claude-sonnet-4-20250514 \
+  PYTHONPATH=src python3 -m sdlc run --scenario greenfield --provider anthropic)
 
 # OpenAI-compatible chat completions API
-OPENAI_API_KEY=... OPENAI_MODEL=gpt-4o-mini \
-  (cd orchestrator && PYTHONPATH=src python3 -m sdlc run --scenario greenfield --provider openai)
+(cd orchestrator && OPENAI_API_KEY=... OPENAI_MODEL=gpt-4o-mini \
+  PYTHONPATH=src python3 -m sdlc run --scenario greenfield --provider openai)
 ```
 
-`ANTHROPIC_BASE_URL` and `OPENAI_BASE_URL` may be set for compatible endpoints (tests may use a local endpoint). Missing credentials fail the provider task and preserve the configured mock fallback behavior. Live-provider prose is written to run workspace provider artifacts; it is not evidence of repository engineering until inspected and validated independently.
+`ANTHROPIC_BASE_URL` and `OPENAI_BASE_URL` may be set for compatible endpoints.
+Missing credentials fail the provider task; no mock fallback is selected
+implicitly. Resume reconstructs the run's configured provider. Provider
+responses are written to run workspaces; they are not evidence of repository
+engineering until inspected and validated independently.
+
+The replayable response payloads in
+`orchestrator/tests/fixtures/providers/` drive local HTTP protocol tests. Those
+tests are **simulated**, not external-provider runs. Mock workflows are labeled
+**mock**. **External live** evidence requires a separate credentialed run and
+must identify its provider and captured run artifacts.
+
+For source-defined, deterministic local engineering executions (no external
+provider or credentials), follow
+[the local scenario guide](local-engineering-scenarios.md). These workflows
+write and test run-workspace artifacts; they do not edit the Java service and
+must not be described as LLM-generated or live-provider execution.
 
 ## Reproducible HTTP smoke
 
 With supported JDK 21:
 
 ```bash
-./mvnw test
+mvn -f url-shortener/pom.xml test
 scripts/http_smoke.sh
 ```
 
@@ -86,12 +108,10 @@ The smoke script packages the application, starts it on port 18081 with isolated
 
 ## Observed validation
 
-On the 2026-12-20 working tree based on commit `b40ec25eca73`,
-`./mvnw test` completed successfully with 15 Java tests
-(0 failures, 0 errors, 0 skipped) using Java 27.0.1.1 and Maven 3.9.11.
-`PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=orchestrator/src python3 -m pytest -p no:cacheprovider -q orchestrator/tests/test_orchestrator.py` completed successfully
-with 32 Python tests (Python 3.13.2). Java 21 remains the application target;
-this observed run used Java 27 only for validation.
-The application and OpenAPI endpoint were also started successfully with an isolated in-memory
-H2 override on port 18080 for documentation verification. The documented port 8080 command should
-be used for normal operation; its local file database must have a compatible Flyway history.
+Observed validation is recorded in [the evidence index](evidence-index.md).
+The evidence index records a pass using the checked-in JDK 21/Maven artifacts,
+including the Java suite and local HTTP/restart smokes. This is not a
+clean-checkout or hosted-CI result. The default shell path may still resolve to
+Java 27 without Maven; run `scripts/check_environment.sh` and follow the
+toolchain-specific evidence before treating the default environment as
+supported-JDK validation.

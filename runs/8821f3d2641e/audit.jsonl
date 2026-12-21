@@ -1,8 +1,0 @@
-{"correlation_id": "1a58bcceab084f18b1ebd56cd46ade77", "event": "WORKFLOW_STARTED", "timestamp": "2026-12-20T19:22:57.226000+00:00", "workflow": "/Users/Tinku/code/agentic-url-shortner/workflows/brownfield.yaml"}
-{"correlation_id": "f0e6af451309454c8dc64b5f82be1ac6", "event": "TASK_STARTED", "run_id": "8821f3d2641e", "task_id": "INSPECT_BASELINE", "timestamp": "2026-12-20T19:22:57.229622+00:00"}
-{"correlation_id": "4e4fa297dbbe446a9b49a59b2b67c4a7", "event": "TASK_COMPLETED", "run_id": "8821f3d2641e", "task_id": "INSPECT_BASELINE", "timestamp": "2026-12-20T19:22:57.230020+00:00"}
-{"artifact_version": 1, "correlation_id": "e4a83649a4ae4725a6cf6e5e72950495", "event": "ARTIFACT_CREATED", "run_id": "8821f3d2641e", "task_id": "INSPECT_BASELINE", "timestamp": "2026-12-20T19:22:57.230087+00:00"}
-{"correlation_id": "a26badf30b844b0e9858ba348803d0d4", "event": "TASK_STARTED", "run_id": "8821f3d2641e", "task_id": "IMPACT_ANALYSIS", "timestamp": "2026-12-20T19:22:57.231797+00:00"}
-{"correlation_id": "b95cd44623874a7c99faee8183340eda", "event": "TASK_COMPLETED", "run_id": "8821f3d2641e", "task_id": "IMPACT_ANALYSIS", "timestamp": "2026-12-20T19:22:57.232188+00:00"}
-{"artifact_version": 1, "correlation_id": "a72babd763c941a9b8a8a17da328609d", "event": "ARTIFACT_CREATED", "run_id": "8821f3d2641e", "task_id": "IMPACT_ANALYSIS", "timestamp": "2026-12-20T19:22:57.232246+00:00"}
-{"correlation_id": "745e74bf136e4e26a631a8a8621527a4", "event": "WORKFLOW_COMPLETED", "run_id": "8821f3d2641e", "timestamp": "2026-12-20T19:22:57.233050+00:00"}

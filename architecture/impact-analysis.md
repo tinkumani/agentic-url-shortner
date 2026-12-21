@@ -2,10 +2,11 @@
 
 ## Brownfield cache change
 
-**Baseline precondition:** `v1-baseline` exists. Repository-local evidence and
-`scenarios/brownfield/impact-analysis.md` state that the tag contains no Caffeine/Spring Cache dependencies or
-implementation. Independently, `git grep` for cache symbols against `v1-baseline` produced no matches. This
-is static evidence; it should be retained in release review.
+**Baseline precondition:** the `v1-baseline` Git tag exists. Static inspection of the ref shows no Caffeine
+or Spring Cache implementation symbols in the application sources; the tag does contain references to
+Caffeine in `MASTER_PROMPT.md`, since the baseline requirement explicitly reserves caching for Scenario B.
+See `requirements/brownfield.md` and `scenarios/brownfield/` for the release review evidence. Final baseline
+approval must be performed from the exact ref and CI artifacts, not from working-branch assumptions.
 
 ### Real flow impact
 
@@ -22,7 +23,7 @@ Deactivation enters `UrlService.deactivate`, changes URL state, saves, and evict
   stale expired-entry eviction, and deactivation eviction.
 - `url-shortener/src/main/java/com/example/shortener/UrlController.java`: redirect route unchanged;
   status remains 302 in the working code.
-- `url-shortener/src/main/resources/application.yml`: currently no cache TTL/maximum-size properties.
+- `url-shortener/src/main/resources/application.yml`: defines cache TTL and maximum-size properties.
 - `url-shortener/src/main/resources/db/migration/V1__baseline.sql`: authoritative URL/click schema.
 - `url-shortener/src/test/java/com/example/shortener/UrlServiceBrownfieldTest.java` and
   `UrlShortenerIntegrationTest.java`: cache and URL behavior tests.
@@ -36,7 +37,7 @@ Deactivation enters `UrlService.deactivate`, changes URL state, saves, and evict
 | Expiration | Cached entry should be checked at lookup and evicted | Time/source and TTL semantics must be consistent |
 | Analytics | Click persistence should occur for cache hits/misses | Keep recording outside cache resolution; test parity |
 | Horizontal scaling | Caffeine is local to JVM | Document eventual/stale-window and peer invalidation limitation |
-| Configuration | TTL/size are code constants | Externalize only through approved, validated configuration |
+| Configuration | TTL/size come from application properties with code defaults | Validate deployed values and document startup compatibility |
 
 ## Compatibility
 
@@ -45,6 +46,9 @@ Deactivation enters `UrlService.deactivate`, changes URL state, saves, and evict
 - Cache internals are not a REST contract.
 - Process-local cache semantics are not compatible with a single globally consistent invalidation guarantee.
 - New cache dependencies/configuration can affect deployment packaging and start-up.
+- Cache failures are caught by `UrlService.findForRedirect` and `evict`, but database fallback and cache
+  eviction failure are separate behaviors. A cache failure must not change 404/410 semantics or analytics
+  recording; this package has not approved a production deployment policy.
 
 ## Required validation
 

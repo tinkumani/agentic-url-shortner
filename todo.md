@@ -3,6 +3,55 @@
 This plan converts the PDF assessment into implementation and evidence work. It
 targets the PDF brief, not necessarily every extra item in `MASTER_PROMPT.md`.
 
+## Latest focused implementation (2026-12-20)
+
+- Restored the missing Java request/response types, Spring Data repository,
+  exception types/JSON error mapping, and Spring Boot application entry point.
+  Using the verified local JDK 21.0.13.1 and Maven 3.9.11 artifacts, all 17
+  Maven tests passed. HTTP smoke and persistence-restart smoke passed; all five
+  controller/OpenAPI routes reconciled; 60 Python tests passed; and four mock
+  scenario protocol smokes passed. Logs and route output are in
+  `runs/toolchain-pass-20261220/*-pass5.*`. This is not a clean-checkout or
+  hosted-CI result; mock scenarios do not establish live-provider behavior.
+- Added local-POSIX-UID approval attribution; the CLI no longer accepts a
+  caller-selected actor. This does not provide SSO or reviewer-role authorization.
+- Cancellation now rejects late results and checks removal of isolated per-task
+  workspaces. Running arbitrary in-process providers are still not force-killed.
+- Added bounded retry backoff, reproducible local provider-response fixtures,
+  rate-limit boundary tests, analytics distribution assertions, and restart
+  analytics persistence checks. At the time of that pass, Java tests had not
+  yet been run.
+- Removed README merge markers and added JDK 21/Maven setup and pinned CI
+  configuration. The package-manager setup path was unavailable at that point;
+  pass 5 used the separately verified local JDK/Maven artifacts noted above.
+- Observed 60 passing orchestrator tests and four mock-only scenario protocol
+  smokes with independent audit reconstruction. No external live-provider run
+  is claimed. A later deterministic local engineering pass produced and tested
+  workspace artifacts for greenfield, isolated brownfield and ambiguous
+  decision/resume; these are not LLM/provider-generated engineering.
+- Implemented explicit provider selection on resume and opt-in fallback; mock
+  fallback is no longer silently reported as a live-provider success.
+- Replanning supersedes stale approvals, requires new artifact-bound reviews,
+  verifies stored result payloads, and records approval rationale.
+- Per-attempt workspaces prevent a failed parallel task from restoring over a
+  successful one. Timeout still waits for provider threads and cannot force
+  cancellation; crash consistency and OS-level isolation remain partial.
+- Added event-derived task/approval duration samples and attempt denominators,
+  scenario protocol checks, PDF requirement IDs, and working Maven command
+  references. See [evidence](docs/evidence-index.md) for observed results.
+- Clean-checkout/hosted JDK 21 validation, live-provider engineering scenarios,
+  enterprise human oversight, forceful provider termination, and complete
+  policy/audit isolation remain open. No 100% or production-readiness claim is
+  made.
+- Loop pass 4 (2026-12-20): CI now has a manual replay trigger, Temurin 21/Maven
+  setup, fail-fast command logs and always-uploaded evidence, Java/H2/restart,
+  OpenAPI, Python, and mock-scenario gates. Local Python tests (60), all four
+  mock scenario smokes, OpenAPI reconciliation, shell syntax, and workflow YAML
+  parsing passed. The supported local environment gate failed on Java 27 and
+  missing Maven at that point. No successful hosted JDK 21 run was observed;
+  `workflow_dispatch` is available for a credential-free mock replay once the
+  workflow is published to GitHub.
+
 ## P0/P1/P2 scope index
 
 | Tier | Scope position | Completion rule |
@@ -16,13 +65,14 @@ unless repository code, tests or observed run evidence support them.
 
 ## Honest completion status
 
-The repository is not at 100% evidence completion. On 2026-12-20, the working
-tree based on commit `b40ec25eca73` was observed with 15 passing Java tests
-and 29 passing Python tests (Java 27.0.1.1/Maven 3.9.11 and Python 3.13.2).
-Real end-to-end agent
-execution, complete recovery/rollback and several PDF/P0/P1/P2 controls remain
-partial or not demonstrated. Checklist items below are retained as work items
-rather than bulk-marked complete without evidence.
+The repository is not at 100% evidence completion. The earlier Java 27 pass
+(15 Java/43 Python tests, HEAD `b40ec25eca73`) is historical and is superseded
+for supported-runtime status by the 2026-12-20 local Temurin JDK 21/Maven 3
+pass (17 Java tests plus HTTP/restart smokes). The latest focused Python suite
+has 66 passing tests. Deterministic local workflows now create and test
+artifacts, but do not demonstrate LLM/provider-generated engineering. Clean
+checkout, hosted CI, external provider runs, complete recovery/rollback and
+other PDF/P0/P1/P2 controls remain incomplete.
 
 Status convention:
 
@@ -33,6 +83,60 @@ Status convention:
 Definition of done: every P0 item is executable or verifiable, the evidence
 reported in the repository was observed, mock runs are not described as real
 agent runs, and setup/CI instructions work from a clean checkout.
+
+## Historical PDF assessment: 67 / 100
+
+Internal baseline assessment from 2026-12-20 against the PDF. It predates the
+deterministic local engineering workflows below and is not a rescore; no new
+score or 100% completion claim is inferred from this implementation pass.
+
+The score reflects a substantial working prototype with a clear Spring Boot URL
+shortener, a Python orchestration engine, executable DAG validation, persistent
+state, audit chaining, policy concepts, approval handling, retries, fallback,
+safe-stop behavior and 43 passing orchestrator tests. The repository also has
+good setup, architecture, security, trade-off and limitation documentation.
+
+The score is not higher because the evidence does not yet demonstrate complete
+PDF production-grade coverage:
+
+- [ ] LLM/provider-generated greenfield, brownfield and ambiguous engineering
+  runs remain undemonstrated. Separate deterministic local workflows now write
+  real source/docs/test artifacts and execute local tests, but are
+  source-defined and not external/provider agent runs.
+- [ ] Rollback, workspace snapshots, full restart/resume and cancellation need
+  end-to-end implementation and observed validation.
+- [ ] Dynamic replanning is partially implemented, but upstream API/requirement
+  changes do not yet produce a fully demonstrated implementation-test-docs
+  replan under re-evaluated policy and approval gates.
+- [ ] Operational metrics are incomplete; end-to-end latency, agent duration,
+  approval wait and MTTR need reproducible event-derived values.
+- [ ] The URL-shortener P0 matrix is incomplete: custom alias, collision,
+  idempotency, restart persistence, database/cache failure and full API
+  conformance need stronger evidence.
+- [ ] Clean-checkout/hosted JDK 21 validation remains outstanding. A local
+  Temurin JDK 21/Maven 3 run passed, but does not prove a clean checkout.
+- [ ] Immutable artifact lineage, complete audit reconstruction, least-privilege
+  enforcement and real human release approval remain partial.
+- [ ] Scenario D and several P2 deliverables are not fully demonstrated.
+
+Category result:
+
+| Area | Score |
+|---|---:|
+| Requirement understanding | 7 / 8 |
+| Task decomposition | 7 / 8 |
+| Brownfield codebase reasoning | 6 / 8 |
+| Workflow orchestration | 15 / 25 |
+| Engineering output | 11 / 15 |
+| Validation and risk control | 8 / 12 |
+| Controlled autonomy | 5 / 8 |
+| Deliverables and final summary | 8 / 16 |
+
+The repository is assessed as proficient-level prototype quality, but not yet
+production-grade or fully compliant with the PDF. The strongest immediate
+actions are real scenario execution, complete recovery/rollback, clean JDK 21
+validation, P0 application edge-case coverage and reproducible event-derived
+metrics.
 
 ## 0. Baseline and project truth
 
@@ -130,7 +234,7 @@ Acceptance criteria:
 - [x] Validate parallel scheduling with a test that demonstrates overlap.
 - [x] Add synchronization/barrier tasks.
 - [x] Make task and workflow terminal states explicit.
-- [ ] Reject orphan, missing-dependency, cycle and invalid-contract graphs.
+- [x] Reject orphan, missing-dependency, cycle and invalid-contract graphs.
 - [x] Prevent completed workflow runs from emitting false `WORKFLOW_COMPLETED`
   events when tasks safe-stopped or failed.
 
@@ -363,6 +467,8 @@ Suggested clean-environment steps:
 
 ## 13. CI and release evidence
 
+- [~] CI workflow and evidence upload are configured, but a successful hosted
+  JDK 21 run has not yet been observed.
 - [ ] Add CI or a maintained script for Java tests.
 - [ ] Add CI or maintained script for Python tests.
 - [ ] Build URL application.

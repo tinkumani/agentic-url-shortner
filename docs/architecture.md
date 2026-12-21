@@ -20,6 +20,8 @@ The orchestrator and application are independently runnable.
   `application.yml`; tests use their test profile.
 - Caffeine's `redirectUrls` cache is a process-local redirect optimization. Cache/provider failures
   fall back to repository lookup, and deactivation evicts the code.
+- Cache TTL and maximum size come from `app.cache.ttl-seconds` and
+  `app.cache.maximum-size`; the defaults are 60 seconds and 10,000 entries.
 - `CreateRateLimitFilter` applies a process-local 10 POSTs-per-60-second limit per remote address
   to `POST /api/v1/urls`.
 

@@ -2,79 +2,96 @@
 
 ## Scope
 
-This report records unresolved decisions, assumptions, and risks evidenced in repository requirements and documentation. It does not make privacy, compliance, or architecture decisions.
+This report records unresolved decisions, assumptions, and risks evidenced by repository requirements and implementation documentation. It does not make privacy, compliance, security, or architecture decisions.
 
 ## Unresolved decisions
 
 ### UD-001: Redirect status policy
 
-- **Source:** `requirements/greenfield.md` requires an explicit redirect-status policy; `MASTER_PROMPT.md` section 5.1 says 302 is the default, while `docs/system-design-requirements.md` describes 301 versus 302 as something to clarify.
-- **Decision needed:** Confirm whether the implemented policy is fixed at 302, configurable, or uses another status for specific cases.
+- **Sources:** `requirements/greenfield.md`; `url-shortener/src/main/resources/application.yml`; `docs/openapi.yaml`; `url-shortener/src/main/java/com/example/shortener/UrlController.java`
+- **Decision needed:** Confirm which status is authoritative for redirects: fixed 302, configurable 301/302/307/308, or case-specific behavior.
 - **Human owner:** Repository/project owner.
-- **Effect:** Blocks finalizing a definitive redirect-status acceptance policy.
-- **Repository-safe interim:** 302 is recorded as the stated default, not as a confirmed policy for every case.
+- **Effect:** Blocks finalization of a single definitive redirect acceptance policy.
+- **Repository-safe fact:** The default and committed OpenAPI response are 302; the implementation also validates configured 301/302/307/308 values.
 
-### UD-002: Expiration and retention policy
+### UD-002: Expiration and retention
 
-- **Source:** `requirements/greenfield.md` and `docs/system-design-requirements.md`.
-- **Decision needed:** Confirm required expiration semantics, configured retention policy, and whether deletion/deactivation distinctions have additional behavior.
+- **Sources:** `requirements/greenfield.md`; `requirements/brownfield.md`; `docs/system-design-requirements.md`
+- **Decision needed:** Confirm expiration semantics, retention or cleanup behavior, and whether deactivation and expiration have any distinct lifecycle behavior beyond existing 410 responses.
 - **Human owner:** Repository/project owner.
-- **Effect:** Scope and acceptance criteria for link lifetime remain partially underspecified.
+- **Effect:** The link lifetime policy remains partially underspecified.
 
 ### UD-003: Analytics scope and identity
 
-- **Source:** `requirements/ambiguous.md`.
-- **Decision needed:** What click/activity data is collected and whether a user or account identity is associated.
-- **Human owner:** Human/business/privacy owner.
-- **Effect:** Scenario C work must remain stopped or limited until decisions are supplied.
+- **Source:** `requirements/ambiguous.md`
+- **Decision needed:** Which click/activity fields are collected and whether a user or account identity is associated.
+- **Human owner:** Human privacy/business/compliance owner.
+- **Effect:** Scenario C implementation remains stopped until a decision is supplied.
 
 ### UD-004: IP retention and geography
 
-- **Source:** `requirements/ambiguous.md`.
-- **Decision needed:** Whether IP addresses are retained or used to derive geography, and which trusted source and accuracy is acceptable.
-- **Human owner:** Human/business/privacy owner.
-- **Effect:** Country/geography analytics implementation and claims are unresolved.
+- **Sources:** `requirements/ambiguous.md`; `docs/openapi.yaml`
+- **Decision needed:** Whether IP addresses are retained or used for geography, which trusted source is acceptable, and what accuracy may be represented.
+- **Human owner:** Human privacy/business/compliance owner.
+- **Effect:** Geography and country analytics remain unavailable or unresolved.
+- **Repository-safe fact:** The implementation exposes an empty country-code breakdown and does not implement geolocation.
 
 ### UD-005: Consent, notice, retention, deletion, and anonymization
 
-- **Source:** `requirements/ambiguous.md`.
-- **Decision needed:** Whether consent or notice is required, and which retention, deletion, and anonymization behavior applies.
-- **Human owner:** Human/business/privacy/compliance owner.
-- **Effect:** Scenario C cannot safely define implementation or compliance behavior.
-- **Boundary:** This report does not select a compliance decision.
+- **Source:** `requirements/ambiguous.md`
+- **Decision needed:** Whether consent or notice applies and what retention, deletion, minimization, or anonymization behavior is required.
+- **Human owner:** Human privacy/business/compliance owner.
+- **Effect:** Scenario C cannot define data-handling behavior or a compliance disposition.
+- **Boundary:** This report selects no compliance rule.
 
 ### UD-006: Analytics access and disclosure
 
-- **Source:** `requirements/ambiguous.md`.
+- **Source:** `requirements/ambiguous.md`
 - **Decision needed:** Who may access analytics, whether tenant/account authorization applies, and whether country/geography fields may be exposed.
-- **Human owner:** Human/business/privacy/security owner.
-- **Effect:** Analytics authorization and exposure remain unresolved.
+- **Human owner:** Human privacy/security/compliance owner.
+- **Effect:** Analytics authorization and disclosure remain unresolved.
 
 ### UD-007: Custom-alias reservation and ownership
 
-- **Source:** `docs/system-design-requirements.md` asks who may reserve or claim aliases if aliases are supported.
-- **Decision needed:** Confirm alias reservation/ownership policy and whether authentication or account/tenant ownership applies.
+- **Sources:** `docs/system-design-requirements.md`; `docs/api.md`
+- **Decision needed:** Confirm whether aliases may be claimed, by whom, and whether account or tenant ownership/authorization applies.
 - **Human owner:** Repository/project owner.
-- **Effect:** Alias validation and uniqueness behavior are explicit, but reservation authority is unresolved.
+- **Effect:** Alias format and uniqueness are explicit, but reservation authority is unresolved.
 
 ## Assumptions
 
-- **ASM-001:** `MASTER_PROMPT.md` states HTTP 302 as the default redirect status.
-- **ASM-002:** Scenario A is intended to be cache-free and caching is introduced only in Scenario B.
-- **ASM-003:** The documented target stack is Java 21/Spring Boot, Python 3.11+, Maven, and H2 for development/tests; README separately notes environment-specific validation used Java 27 and Python 3.13.
+- **ASM-001:** HTTP 302 is the application default and is represented in the committed OpenAPI; this does not resolve UD-001.
+- **ASM-002:** Scenario A is the cache-free baseline and caching belongs to Scenario B; this follows the repository scenario separation.
+- **ASM-003:** Java 21/Spring Boot and Python 3.11+ are documented targets, and H2 is used for development and tests.
+- **ASM-004:** The create rate limit is process-local: 10 requests per remote address per 60 seconds.
 
-These assumptions do not resolve policy decisions.
+No assumption is an approval or replacement for an unresolved human decision.
 
 ## Risks
 
-- **RSK-001:** README and `docs/limitations.md` indicate that the full P0/P1/P2 assignment and several governance/recovery controls are incomplete or partial.
-- **RSK-002:** Brownfield preconditions and baseline/tag claims require branch/ref evidence; a cache exists on the working branch according to repository limitations.
-- **RSK-003:** Scenario C is privacy-sensitive and unresolved; collecting or exposing analytics/location data without decisions may exceed the repository's authorized scope.
+- **RSK-001:** The repository explicitly describes itself as not production-ready and documents partial/full assignment scope gaps.
+- **RSK-002:** Independent clean-checkout, hosted-CI, distributed-cache, database-failure, and live-provider evidence is incomplete or bounded to local observations.
+- **RSK-003:** Scenario C is privacy-sensitive; UD-003 through UD-006 require human ownership.
+- **RSK-004:** Local POSIX UID/account approval attribution is not enterprise-authenticated identity or RBAC.
+- **RSK-005:** Mock and deterministic local scenarios demonstrate protocol behavior, not live external-provider execution or independent review.
+
+## Acceptance criteria summary
+
+- URL creation: valid HTTP(S), 2048-character maximum, alias rules, collision and idempotency behavior.
+- Redirects: active/unexpired lookup, explicit status, 404 unknown, 410 inactive/expired.
+- Deactivation and expiration: future expiration, soft deactivation, no stale redirect.
+- Analytics: implemented totals/daily/referrer/user-agent surfaces; country breakdown remains empty.
+- Caching: only after baseline verification; configurable TTL/size; database fallback; invalidation.
+- Orchestration: DAG validation, dependency enforcement, persistence/audit, approvals, safe-stop, bounded retry/recovery.
+- Local exercise: isolated dependency-free Python behavior without editing the Spring application.
 
 ## Escalation and safe-stop
 
-Scenario C decisions UD-003 through UD-006 require human ownership. Affected implementation should remain stopped or non-committal until decisions are supplied. UD-001 and UD-007 should be resolved by the project owner before final acceptance policies are considered complete.
+- UD-003 through UD-006 require human privacy/security/compliance ownership. Scenario C implementation remains stopped until those decisions are supplied and bound to downstream artifacts.
+- UD-001 and UD-007 require repository/project owner decisions.
+- UD-002 requires a project/owner retention and lifecycle decision.
+- No security, privacy, or compliance decision is selected by this report.
 
 ## Internal consistency
 
-The normalized JSON records UD-001 through UD-007 and REQ-C-001 references UD-003 through UD-006. This report covers every unresolved decision ID. No privacy/compliance decision is selected.
+The normalized JSON records every unresolved decision from UD-001 through UD-007. Scenario C requirements link UD-003 through UD-006. Every normalized requirement has a repository-relative source reference or explicitly records that no unresolved decision applies.

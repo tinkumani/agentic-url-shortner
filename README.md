@@ -1,61 +1,53 @@
-<<<<<<< Updated upstream
-# agentic-url-shortner
-Agentic URL Shortner
-=======
-# Agentic URL Shortener
+        # Agentic URL Shortener
 
-This repository is intended to contain the URL shortener prototype and an agentic SDLC orchestration platform described in `MASTER_PROMPT.md`.
+This repository contains a URL shortener prototype and an agentic SDLC
+orchestration prototype. It is not a production-ready system, and the complete
+PDF assignment scope is not yet demonstrated.
 
-> Current status: baseline and expanded URL shortener components, Caffeine redirect caching, and an executable orchestration prototype exist. The repository is a substantial working prototype, but the full P0/P1/P2 assignment is **not complete**: real end-to-end agent engineering for all scenarios and several governance/recovery controls remain outstanding.
+## Status and evidence
 
-## P0/P1/P2 scope status
-
-| Tier | Repository position |
+| Area | Status |
 |---|---|
-| P0 | Core application and orchestration building blocks exist, but the minimum assignment scope is not fully demonstrated (including complete P0 application/reliability evidence and real end-to-end scenarios). |
-| P1 | Retry/state/replanning concepts and tests exist; bounded retries, provider fallback, recorded rollback, metrics and restart recovery are implemented with further workspace snapshot and impact-aware hardening outstanding. |
-| P2 | Scenario D and optional expansion exist only partially; optional deliverables must not be treated as P0/P1 completion evidence. |
+| URL shortener | Core API, persistence, redirect caching, and integration tests exist. JDK 21/Maven tests, HTTP/restart smokes, and runtime-vs-committed OpenAPI reconciliation passed locally; clean-checkout and hosted-CI results are still outstanding. |
+| Orchestrator | Workflow state, executable task/result contracts, mock execution, audit, approvals, retries, and recovery controls are implemented with 67 focused tests locally. |
+| Scenarios | `local-engineering` and `local-brownfield` write real code/docs to isolated run workspaces and execute local tests; `ambiguous-local` safe-stops for a recorded human decision and resumes. They are deterministic/source-defined, not LLM-provider runs. Existing mock workflows remain protocol demonstrations. |
+| External providers | Anthropic/OpenAI adapters exist. No external live run is claimed without an observed credentialed execution. |
 
-Current observed validation: 15 Java tests pass on the available Java 27 runtime,
-and 32 Python orchestrator tests pass. JDK 21 is the supported target; JDK 27 observations
-are not clean-JDK-21 evidence. Live Anthropic/OpenAI HTTP adapters are implemented, but
-external credentials/provider runs cannot be claimed until executed in a credentialed environment.
+JDK 21 is the supported Java target. A local Temurin JDK 21/Maven 3 validation
+pass is recorded in the evidence index; earlier Java 27 results are not JDK 21
+evidence. The default shell path may still resolve to Java 27 without Maven,
+and no clean-checkout or hosted-CI pass is claimed. Use
+`scripts/setup_java_maven.sh` and `scripts/check_environment.sh` to verify an
+active supported toolchain.
 
-## Assignment and prompt
+- [Setup and observed environment](docs/setup.md)
+- [URL shortener API](docs/api.md)
+- [System architecture](docs/architecture.md)
+- [PDF assignment traceability](docs/pdf-traceability.md)
+- [Scenario completion status](docs/scenario-completion.md)
+- [Deterministic local scenario guide](docs/local-engineering-scenarios.md)
+- [Validation evidence index](docs/evidence-index.md)
+- [Limitations](docs/limitations.md)
 
-- The PDF assignment defines the evaluated scope: a working URL shortener, an agentic orchestration lifecycle, three scenarios, and engineering deliverables.
-- `MASTER_PROMPT.md` is an expanded proposal used for implementation planning; it is not a source of truth for determining PDF compliance.
-- [PDF assignment coverage](docs/assignment-coverage.md) maps only the PDF brief to repository evidence.
-- [Evidence index](docs/evidence-index.md) records the validation commands, environment and observed results.
-- [Limitations](docs/limitations.md) records implemented, partial, simulated, and planned items without fabrication.
-- [URL shortener system design requirements](docs/system-design-requirements.md) categorizes green, brown, and ambiguous requirements for interview preparation and rubric mapping.
+## Run locally
 
-## Repository state
-
-The baseline Java application and Python orchestrator are runnable. Maven is available through `./mvnw`; Docker is not required for baseline local runs. JDK 21 is the supported target. The available environment currently only has JDK 27 and JDK 17, so supported-JDK clean validation remains outstanding.
-
-Run `scripts/check_environment.sh` and use `scripts/http_smoke.sh` for the in-memory live HTTP scenario.
-
-## Intended setup
-
-The target setup is specified in `MASTER_PROMPT.md`:
-
-1. Java 21, Maven, and Spring Boot for the URL shortener.
-2. Python 3.11+ for the orchestration platform.
-3. A Maven wrapper or documented Maven installation for reproducible builds.
-4. H2 for development and tests.
-
-## Baseline commands
-
+```bash
+scripts/check_environment.sh
+mvn -f url-shortener/pom.xml test
+PYTHONPATH=orchestrator/src python3 -m pytest -q orchestrator/tests
 ```
+
+Run the application with `mvn -f url-shortener/pom.xml spring-boot:run`.
+The local scenario guide contains commands to run and approve the deterministic
+engineering workflows. To run the mock orchestration protocol workflow:
+
+```bash
 cd orchestrator
-PYTHONPATH=src python3 -m pytest -q
-PYTHONPATH=src python3 -m sdlc run --scenario greenfield
+PYTHONPATH=src python3 -m sdlc run --scenario greenfield --provider mock
 ```
 
-The application can be started with `./mvnw -pl url-shortener spring-boot:run`.
+Mock output validates orchestration behavior only. See `docs/testing.md` and
+`docs/evidence-index.md` for evidence boundaries and observed results.
 
-## Validation policy
-
-No test or build result should be reported as passed unless the relevant command was executed and observed. Passing tests prove only the behavior exercised by those tests; they do not by themselves establish full PDF compliance or production readiness.
->>>>>>> Stashed changes
+No test or build should be reported as passed unless its command was executed
+and observed. Passing tests prove only the behavior they exercise.

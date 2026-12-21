@@ -3,6 +3,8 @@
 import json
 import re
 import sys
+import urllib.request
+import urllib.error
 from pathlib import Path
 
 
@@ -33,6 +35,7 @@ def openapi_routes(document):
 
 
 def main():
+    runtime_url = sys.argv[1] if len(sys.argv) > 1 else None
     if not CONTROLLER.exists() or not OPENAPI.exists():
         raise SystemExit("contract reconciliation inputs missing")
     source_operations = spring_routes(CONTROLLER.read_text(encoding="utf-8"))
@@ -62,8 +65,34 @@ def main():
         "missing_from_committed_openapi": [f"{method.upper()} {route}" for method, route in missing_from_openapi],
         "missing_from_controller": [f"{method.upper()} {route}" for method, route in missing_from_source],
         "repository_only": True,
-        "runtime_not_compared": True,
+        "runtime_not_compared": runtime_url is None,
     }
+    if runtime_url:
+        runtime_url = runtime_url.rstrip("/") + "/v3/api-docs"
+        try:
+            with urllib.request.urlopen(runtime_url, timeout=5) as response:
+                runtime_document = json.loads(response.read().decode("utf-8"))
+        except (urllib.error.URLError, urllib.error.HTTPError, json.JSONDecodeError, TimeoutError) as ex:
+            print(json.dumps({"error": f"runtime OpenAPI unavailable: {ex}"}, indent=2), file=sys.stderr)
+            return 2
+        runtime_operations = openapi_routes(runtime_document)
+        runtime_missing_from_committed = sorted(runtime_operations - committed_operations)
+        committed_missing_from_runtime = sorted(committed_operations - runtime_operations)
+        result.update({
+            "runtime_url": runtime_url,
+            "runtime_operations": [f"{method.upper()} {route}" for method, route in sorted(runtime_operations)],
+            "runtime_missing_from_committed_openapi": [
+                f"{method.upper()} {route}" for method, route in runtime_missing_from_committed
+            ],
+            "committed_missing_from_runtime": [
+                f"{method.upper()} {route}" for method, route in committed_missing_from_runtime
+            ],
+            "repository_only": False,
+            "runtime_not_compared": False,
+        })
+        if runtime_missing_from_committed or committed_missing_from_runtime:
+            print(json.dumps(result, indent=2))
+            return 1
     print(json.dumps(result, indent=2))
     if missing_from_openapi or missing_from_source:
         return 1

@@ -176,6 +176,36 @@
               }
             }
           },
+          "301": {
+            "description": "Permanent redirect (when app.redirect-status=301)",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "307": {
+            "description": "Temporary redirect (when app.redirect-status=307)",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "308": {
+            "description": "Permanent redirect (when app.redirect-status=308)",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
@@ -271,17 +301,26 @@
             "type": "string",
             "minLength": 3,
             "maxLength": 64,
-            "pattern": "^[A-Za-z0-9_-]+$"
+            "pattern": "^[A-Za-z0-9_-]{3,64}$"
           },
           "expiresAt": {
             "type": "string",
             "format": "date-time",
+            "nullable": true,
             "description": "Optional future expiration instant"
           }
         }
       },
       "ShortUrlResponse": {
         "type": "object",
+        "required": [
+          "id",
+          "shortCode",
+          "shortUrl",
+          "originalUrl",
+          "createdAt",
+          "expiresAt"
+        ],
         "properties": {
           "id": {
             "type": "integer",
