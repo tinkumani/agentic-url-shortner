@@ -1,0 +1,12 @@
+{
+  "approvals": [],
+  "execution_type": "mock",
+  "limitations": "Mock executions demonstrate orchestration only and do not constitute independent engineering verification.",
+  "provider": "mock",
+  "run_id": "2b67353ebc94",
+  "scenario": "improvement",
+  "task_state_counts": {
+    "COMPLETED": 4
+  },
+  "workflow": "/Users/Tinku/code/agentic-url-shortner/workflows/improvement.yaml"
+}

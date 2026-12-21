@@ -1,0 +1,15 @@
+scenario: ambiguous
+entry_gates:
+  - id: ambiguity-entry
+    tasks: [REQUIREMENT_NORMALIZATION]
+exit_gates:
+  - id: human-privacy-exit
+    tasks: [PRIVACY_CLARIFICATION]
+tasks:
+  - id: REQUIREMENT_NORMALIZATION
+    depends_on: []
+  - id: PRIVACY_CLARIFICATION
+    depends_on: [REQUIREMENT_NORMALIZATION]
+    requires_approval: true
+  - id: IMPLEMENTATION
+    depends_on: [PRIVACY_CLARIFICATION]

@@ -1,0 +1,31 @@
+scenario: greenfield
+entry_gates:
+  - id: requirements-entry
+    tasks: [REQUIREMENT_ANALYSIS]
+exit_gates:
+  - id: release-exit
+    tasks: [RELEASE_READINESS, HUMAN_APPROVAL]
+tasks:
+  - id: REQUIREMENT_ANALYSIS
+    depends_on: []
+  - id: ARCHITECTURE
+    depends_on: [REQUIREMENT_ANALYSIS]
+  - id: TASK_PLANNING
+    depends_on: [ARCHITECTURE]
+  - id: IMPLEMENTATION
+    depends_on: [TASK_PLANNING]
+  - id: TEST_DESIGN
+    depends_on: [TASK_PLANNING]
+  - id: DOCUMENTATION
+    depends_on: [TASK_PLANNING]
+  - id: INTEGRATION_TESTING
+    depends_on: [IMPLEMENTATION, TEST_DESIGN, DOCUMENTATION]
+  - id: SECURITY_REVIEW
+    depends_on: [INTEGRATION_TESTING]
+  - id: QUALITY_VALIDATION
+    depends_on: [SECURITY_REVIEW]
+  - id: RELEASE_READINESS
+    depends_on: [QUALITY_VALIDATION]
+  - id: HUMAN_APPROVAL
+    depends_on: [RELEASE_READINESS]
+    requires_approval: true

@@ -1,0 +1,211 @@
+{
+  "approvals": [],
+  "artifacts": {
+    "180c324e1ba3:DOCUMENTATION_ANALYSIS:v1": {
+      "artifact_id": "180c324e1ba3:DOCUMENTATION_ANALYSIS:v1",
+      "hash": "62cb11047f546a2dae8c0f8bbcb84d8178229791aadd5dc0611ca531789a1ce9",
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of DOCUMENTATION_ANALYSIS"
+      },
+      "task_id": "DOCUMENTATION_ANALYSIS",
+      "timestamp": "2026-12-20T22:19:00.582841+00:00",
+      "version": 1
+    },
+    "180c324e1ba3:DOCUMENTATION_UPDATE:v1": {
+      "artifact_id": "180c324e1ba3:DOCUMENTATION_UPDATE:v1",
+      "hash": "ea62584d48280d130d67d444e54f0875c1367ace9fb319787f6b88990581fabb",
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of DOCUMENTATION_UPDATE"
+      },
+      "task_id": "DOCUMENTATION_UPDATE",
+      "timestamp": "2026-12-20T22:19:00.586326+00:00",
+      "version": 1
+    },
+    "180c324e1ba3:TEST_ANALYSIS:v1": {
+      "artifact_id": "180c324e1ba3:TEST_ANALYSIS:v1",
+      "hash": "cd1ef0bbfe7bffe0b405af9532671c5942e73caf9f8c9cedc667930dd67a055e",
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of TEST_ANALYSIS"
+      },
+      "task_id": "TEST_ANALYSIS",
+      "timestamp": "2026-12-20T22:19:00.583466+00:00",
+      "version": 1
+    },
+    "180c324e1ba3:TEST_IMPROVEMENT:v1": {
+      "artifact_id": "180c324e1ba3:TEST_IMPROVEMENT:v1",
+      "hash": "95530d9ee2d3cda878c92b6c1fad516f3ef94051998299146d9b2fc81be2f1e3",
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of TEST_IMPROVEMENT"
+      },
+      "task_id": "TEST_IMPROVEMENT",
+      "timestamp": "2026-12-20T22:19:00.587063+00:00",
+      "version": 1
+    }
+  },
+  "context": {},
+  "decision_lineage": [
+    {
+      "artifact_hash": "62cb11047f546a2dae8c0f8bbcb84d8178229791aadd5dc0611ca531789a1ce9",
+      "artifact_id": "180c324e1ba3:DOCUMENTATION_ANALYSIS:v1",
+      "task_id": "DOCUMENTATION_ANALYSIS",
+      "timestamp": "2026-12-20T22:19:00.582847+00:00"
+    },
+    {
+      "artifact_hash": "cd1ef0bbfe7bffe0b405af9532671c5942e73caf9f8c9cedc667930dd67a055e",
+      "artifact_id": "180c324e1ba3:TEST_ANALYSIS:v1",
+      "task_id": "TEST_ANALYSIS",
+      "timestamp": "2026-12-20T22:19:00.583470+00:00"
+    },
+    {
+      "artifact_hash": "ea62584d48280d130d67d444e54f0875c1367ace9fb319787f6b88990581fabb",
+      "artifact_id": "180c324e1ba3:DOCUMENTATION_UPDATE:v1",
+      "task_id": "DOCUMENTATION_UPDATE",
+      "timestamp": "2026-12-20T22:19:00.586330+00:00"
+    },
+    {
+      "artifact_hash": "95530d9ee2d3cda878c92b6c1fad516f3ef94051998299146d9b2fc81be2f1e3",
+      "artifact_id": "180c324e1ba3:TEST_IMPROVEMENT:v1",
+      "task_id": "TEST_IMPROVEMENT",
+      "timestamp": "2026-12-20T22:19:00.587067+00:00"
+    }
+  ],
+  "entry_gates": [
+    {
+      "id": "improvement-entry",
+      "tasks": [
+        "TEST_ANALYSIS",
+        "DOCUMENTATION_ANALYSIS"
+      ]
+    }
+  ],
+  "events": [],
+  "exit_gates": [
+    {
+      "id": "improvement-exit",
+      "tasks": [
+        "TEST_IMPROVEMENT",
+        "DOCUMENTATION_UPDATE"
+      ]
+    }
+  ],
+  "provider": "mock",
+  "run_id": "180c324e1ba3",
+  "scenario": "improvement",
+  "tasks": {
+    "DOCUMENTATION_ANALYSIS": {
+      "artifact_versions": [
+        {
+          "artifact_id": "180c324e1ba3:DOCUMENTATION_ANALYSIS:v1",
+          "hash": "62cb11047f546a2dae8c0f8bbcb84d8178229791aadd5dc0611ca531789a1ce9",
+          "version": 1
+        }
+      ],
+      "attempts": 1,
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of DOCUMENTATION_ANALYSIS"
+      },
+      "state": "COMPLETED",
+      "task": {
+        "allowed_write_paths": [
+          "docs/**",
+          "README.md"
+        ],
+        "depends_on": [],
+        "id": "DOCUMENTATION_ANALYSIS"
+      }
+    },
+    "DOCUMENTATION_UPDATE": {
+      "artifact_versions": [
+        {
+          "artifact_id": "180c324e1ba3:DOCUMENTATION_UPDATE:v1",
+          "hash": "ea62584d48280d130d67d444e54f0875c1367ace9fb319787f6b88990581fabb",
+          "version": 1
+        }
+      ],
+      "attempts": 1,
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of DOCUMENTATION_UPDATE"
+      },
+      "state": "COMPLETED",
+      "task": {
+        "allowed_write_paths": [
+          "docs/**",
+          "README.md"
+        ],
+        "depends_on": [
+          "DOCUMENTATION_ANALYSIS"
+        ],
+        "id": "DOCUMENTATION_UPDATE"
+      }
+    },
+    "TEST_ANALYSIS": {
+      "artifact_versions": [
+        {
+          "artifact_id": "180c324e1ba3:TEST_ANALYSIS:v1",
+          "hash": "cd1ef0bbfe7bffe0b405af9532671c5942e73caf9f8c9cedc667930dd67a055e",
+          "version": 1
+        }
+      ],
+      "attempts": 1,
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of TEST_ANALYSIS"
+      },
+      "state": "COMPLETED",
+      "task": {
+        "allowed_write_paths": [
+          "url-shortener/src/test/**"
+        ],
+        "depends_on": [],
+        "id": "TEST_ANALYSIS"
+      }
+    },
+    "TEST_IMPROVEMENT": {
+      "artifact_versions": [
+        {
+          "artifact_id": "180c324e1ba3:TEST_IMPROVEMENT:v1",
+          "hash": "95530d9ee2d3cda878c92b6c1fad516f3ef94051998299146d9b2fc81be2f1e3",
+          "version": 1
+        }
+      ],
+      "attempts": 1,
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of TEST_IMPROVEMENT"
+      },
+      "state": "COMPLETED",
+      "task": {
+        "allowed_write_paths": [
+          "url-shortener/src/test/**"
+        ],
+        "depends_on": [
+          "TEST_ANALYSIS"
+        ],
+        "id": "TEST_IMPROVEMENT"
+      }
+    }
+  },
+  "workflow": "/Users/Tinku/code/agentic-url-shortner/workflows/improvement.yaml"
+}

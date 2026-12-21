@@ -1,0 +1,7 @@
+name: change-control
+approval_required_for:
+  - architecture
+  - api_breaking_change
+  - sensitive_data
+  - destructive_migration
+  - release

@@ -1,0 +1,76 @@
+artifact: dependency-graph
+version: 1
+scope: Planning and workflow definitions only
+nodes:
+  - id: A01-BASELINE-PRECONDITION
+    owner: architect
+  - id: A02-POLICY-DECISIONS
+    owner: human-project-owner
+    approval_required: true
+  - id: A03-BASELINE-IMPLEMENTATION
+    owner: developer
+    approval_required: true
+  - id: A04-BASELINE-TESTS
+    owner: qa-engineer
+  - id: A05-BASELINE-DOCS
+    owner: documentation-engineer
+  - id: A06-BASELINE-REVIEW
+    owner: security-reviewer
+  - id: A07-BASELINE-TAG
+    owner: human-project-owner
+    approval_required: true
+  - id: O01-WORKFLOW-GRAPH
+    owner: developer
+  - id: O02-PERSISTENCE-AUDIT
+    owner: developer
+  - id: O03-APPROVAL-GATING
+    owner: developer
+    approval_required: true
+  - id: O04-RELIABILITY
+    owner: developer
+  - id: O05-ORCHESTRATOR-TESTS
+    owner: qa-engineer
+  - id: B01-BROWNFIELD-PRECONDITION
+    owner: architect
+    approval_required: true
+  - id: B02-CACHE-IMPLEMENTATION
+    owner: developer
+    approval_required: true
+  - id: B03-CACHE-TESTS
+    owner: qa-engineer
+  - id: C01-PRIVACY-SAFE-STOP
+    owner: human-project-owner
+    approval_required: true
+edges:
+  - from: A01-BASELINE-PRECONDITION
+    to: A02-POLICY-DECISIONS
+  - from: A02-POLICY-DECISIONS
+    to: A03-BASELINE-IMPLEMENTATION
+  - from: A03-BASELINE-IMPLEMENTATION
+    to: A04-BASELINE-TESTS
+  - from: A03-BASELINE-IMPLEMENTATION
+    to: A05-BASELINE-DOCS
+  - from: A04-BASELINE-TESTS
+    to: A05-BASELINE-DOCS
+  - from: A04-BASELINE-TESTS
+    to: A06-BASELINE-REVIEW
+  - from: A05-BASELINE-DOCS
+    to: A06-BASELINE-REVIEW
+  - from: A06-BASELINE-REVIEW
+    to: A07-BASELINE-TAG
+  - from: A07-BASELINE-TAG
+    to: B01-BROWNFIELD-PRECONDITION
+  - from: O01-WORKFLOW-GRAPH
+    to: O02-PERSISTENCE-AUDIT
+  - from: O02-PERSISTENCE-AUDIT
+    to: O03-APPROVAL-GATING
+  - from: O02-PERSISTENCE-AUDIT
+    to: O04-RELIABILITY
+  - from: O03-APPROVAL-GATING
+    to: O05-ORCHESTRATOR-TESTS
+  - from: O04-RELIABILITY
+    to: O05-ORCHESTRATOR-TESTS
+  - from: B01-BROWNFIELD-PRECONDITION
+    to: B02-CACHE-IMPLEMENTATION
+  - from: B02-CACHE-IMPLEMENTATION
+    to: B03-CACHE-TESTS

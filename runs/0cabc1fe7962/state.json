@@ -1,0 +1,197 @@
+{
+  "approvals": [
+    {
+      "artifact_version": 0,
+      "status": "required",
+      "task_id": "HUMAN_APPROVAL"
+    }
+  ],
+  "events": [],
+  "run_id": "0cabc1fe7962",
+  "scenario": "greenfield",
+  "tasks": {
+    "ARCHITECTURE": {
+      "artifact_versions": [],
+      "attempts": 1,
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of ARCHITECTURE"
+      },
+      "state": "COMPLETED",
+      "task": {
+        "depends_on": [
+          "REQUIREMENT_ANALYSIS"
+        ],
+        "id": "ARCHITECTURE"
+      }
+    },
+    "DOCUMENTATION": {
+      "artifact_versions": [],
+      "attempts": 1,
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of DOCUMENTATION"
+      },
+      "state": "COMPLETED",
+      "task": {
+        "depends_on": [
+          "TASK_PLANNING"
+        ],
+        "id": "DOCUMENTATION"
+      }
+    },
+    "HUMAN_APPROVAL": {
+      "artifact_versions": [],
+      "attempts": 0,
+      "state": "APPROVAL_REQUIRED",
+      "task": {
+        "depends_on": [
+          "RELEASE_READINESS"
+        ],
+        "id": "HUMAN_APPROVAL",
+        "requires_approval": true
+      }
+    },
+    "IMPLEMENTATION": {
+      "artifact_versions": [],
+      "attempts": 1,
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of IMPLEMENTATION"
+      },
+      "state": "COMPLETED",
+      "task": {
+        "depends_on": [
+          "TASK_PLANNING"
+        ],
+        "id": "IMPLEMENTATION"
+      }
+    },
+    "INTEGRATION_TESTING": {
+      "artifact_versions": [],
+      "attempts": 1,
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of INTEGRATION_TESTING"
+      },
+      "state": "COMPLETED",
+      "task": {
+        "depends_on": [
+          "IMPLEMENTATION",
+          "TEST_DESIGN",
+          "DOCUMENTATION"
+        ],
+        "id": "INTEGRATION_TESTING"
+      }
+    },
+    "QUALITY_VALIDATION": {
+      "artifact_versions": [],
+      "attempts": 1,
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of QUALITY_VALIDATION"
+      },
+      "state": "COMPLETED",
+      "task": {
+        "depends_on": [
+          "SECURITY_REVIEW"
+        ],
+        "id": "QUALITY_VALIDATION"
+      }
+    },
+    "RELEASE_READINESS": {
+      "artifact_versions": [],
+      "attempts": 1,
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of RELEASE_READINESS"
+      },
+      "state": "COMPLETED",
+      "task": {
+        "depends_on": [
+          "QUALITY_VALIDATION"
+        ],
+        "id": "RELEASE_READINESS"
+      }
+    },
+    "REQUIREMENT_ANALYSIS": {
+      "artifact_versions": [],
+      "attempts": 1,
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of REQUIREMENT_ANALYSIS"
+      },
+      "state": "COMPLETED",
+      "task": {
+        "depends_on": [],
+        "id": "REQUIREMENT_ANALYSIS"
+      }
+    },
+    "SECURITY_REVIEW": {
+      "artifact_versions": [],
+      "attempts": 1,
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of SECURITY_REVIEW"
+      },
+      "state": "COMPLETED",
+      "task": {
+        "depends_on": [
+          "INTEGRATION_TESTING"
+        ],
+        "id": "SECURITY_REVIEW"
+      }
+    },
+    "TASK_PLANNING": {
+      "artifact_versions": [],
+      "attempts": 1,
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of TASK_PLANNING"
+      },
+      "state": "COMPLETED",
+      "task": {
+        "depends_on": [
+          "ARCHITECTURE"
+        ],
+        "id": "TASK_PLANNING"
+      }
+    },
+    "TEST_DESIGN": {
+      "artifact_versions": [],
+      "attempts": 1,
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of TEST_DESIGN"
+      },
+      "state": "COMPLETED",
+      "task": {
+        "depends_on": [
+          "TASK_PLANNING"
+        ],
+        "id": "TEST_DESIGN"
+      }
+    }
+  },
+  "workflow": "/Users/Tinku/code/agentic-url-shortner/workflows/greenfield.yaml"
+}

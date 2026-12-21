@@ -1,0 +1,21 @@
+scenario: brownfield
+entry_gates:
+  - id: baseline-entry
+    tasks: [INSPECT_BASELINE]
+exit_gates:
+  - id: brownfield-regression-exit
+    tasks: [IMPLEMENT_CACHE, CACHE_REGRESSION_TEST, DOCUMENTATION]
+tasks:
+  - id: INSPECT_BASELINE
+    depends_on: []
+  - id: IMPACT_ANALYSIS
+    depends_on: [INSPECT_BASELINE]
+  - id: CACHE_DESIGN
+    depends_on: [IMPACT_ANALYSIS]
+    requires_approval: true
+  - id: IMPLEMENT_CACHE
+    depends_on: [CACHE_DESIGN]
+  - id: CACHE_REGRESSION_TEST
+    depends_on: [CACHE_DESIGN]
+  - id: DOCUMENTATION
+    depends_on: [IMPLEMENT_CACHE, CACHE_REGRESSION_TEST]

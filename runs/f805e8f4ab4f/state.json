@@ -1,0 +1,470 @@
+{
+  "approvals": [
+    {
+      "artifact_version": 1,
+      "status": "required",
+      "task_id": "HUMAN_APPROVAL"
+    }
+  ],
+  "artifacts": {
+    "f805e8f4ab4f:ARCHITECTURE:v1": {
+      "artifact_id": "f805e8f4ab4f:ARCHITECTURE:v1",
+      "hash": "a37270ec9d1aabb0b3d48e4039f73c05c8fc2bf1960ba417833d234086b05a67",
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of ARCHITECTURE"
+      },
+      "task_id": "ARCHITECTURE",
+      "timestamp": "2026-12-20T22:21:48.202755+00:00",
+      "version": 1
+    },
+    "f805e8f4ab4f:DOCUMENTATION:v1": {
+      "artifact_id": "f805e8f4ab4f:DOCUMENTATION:v1",
+      "hash": "1637c0be50f79706fa66742d8373d26dc7b4c821b7b333b84df8b5fd47f59a1d",
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of DOCUMENTATION"
+      },
+      "task_id": "DOCUMENTATION",
+      "timestamp": "2026-12-20T22:21:48.213429+00:00",
+      "version": 1
+    },
+    "f805e8f4ab4f:IMPLEMENTATION:v1": {
+      "artifact_id": "f805e8f4ab4f:IMPLEMENTATION:v1",
+      "hash": "15bfc9c5df0edce7b8751d5072979db290462681eee06b81b595079a0482d576",
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of IMPLEMENTATION"
+      },
+      "task_id": "IMPLEMENTATION",
+      "timestamp": "2026-12-20T22:21:48.212026+00:00",
+      "version": 1
+    },
+    "f805e8f4ab4f:INTEGRATION_TESTING:v1": {
+      "artifact_id": "f805e8f4ab4f:INTEGRATION_TESTING:v1",
+      "hash": "323dc88cbce37a69a1fefeaf06d23cbd823cf973e771dd5e907a506f92abd927",
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of INTEGRATION_TESTING"
+      },
+      "task_id": "INTEGRATION_TESTING",
+      "timestamp": "2026-12-20T22:21:48.217635+00:00",
+      "version": 1
+    },
+    "f805e8f4ab4f:QUALITY_VALIDATION:v1": {
+      "artifact_id": "f805e8f4ab4f:QUALITY_VALIDATION:v1",
+      "hash": "8c41031fc02949e355ba4b96fff4d61be9f8f2adf43d197a54c03abc69bf6101",
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of QUALITY_VALIDATION"
+      },
+      "task_id": "QUALITY_VALIDATION",
+      "timestamp": "2026-12-20T22:21:48.228026+00:00",
+      "version": 1
+    },
+    "f805e8f4ab4f:RELEASE_READINESS:v1": {
+      "artifact_id": "f805e8f4ab4f:RELEASE_READINESS:v1",
+      "hash": "2e022029375ee5cb66c6bccc75d8e1cc96412cbabf78337ba943f6dc972b325f",
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of RELEASE_READINESS"
+      },
+      "task_id": "RELEASE_READINESS",
+      "timestamp": "2026-12-20T22:21:48.231974+00:00",
+      "version": 1
+    },
+    "f805e8f4ab4f:REQUIREMENT_ANALYSIS:v1": {
+      "artifact_id": "f805e8f4ab4f:REQUIREMENT_ANALYSIS:v1",
+      "hash": "71a18410b2e12d04afa3d5bb4d6f8f7f5a5df9dcf3dc296d4ea6bccabdb4a868",
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of REQUIREMENT_ANALYSIS"
+      },
+      "task_id": "REQUIREMENT_ANALYSIS",
+      "timestamp": "2026-12-20T22:21:48.200143+00:00",
+      "version": 1
+    },
+    "f805e8f4ab4f:SECURITY_REVIEW:v1": {
+      "artifact_id": "f805e8f4ab4f:SECURITY_REVIEW:v1",
+      "hash": "c1ff59ddf389fce05903ae8a494b1e90baeb56e87c0e813bf850a5149812d29a",
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of SECURITY_REVIEW"
+      },
+      "task_id": "SECURITY_REVIEW",
+      "timestamp": "2026-12-20T22:21:48.220852+00:00",
+      "version": 1
+    },
+    "f805e8f4ab4f:TASK_PLANNING:v1": {
+      "artifact_id": "f805e8f4ab4f:TASK_PLANNING:v1",
+      "hash": "4963aec4bb686cd1cb81f0a2916bd02a4b1fd1a3ae54c8887434213d61ef6e61",
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of TASK_PLANNING"
+      },
+      "task_id": "TASK_PLANNING",
+      "timestamp": "2026-12-20T22:21:48.205504+00:00",
+      "version": 1
+    },
+    "f805e8f4ab4f:TEST_DESIGN:v1": {
+      "artifact_id": "f805e8f4ab4f:TEST_DESIGN:v1",
+      "hash": "2413eaefd5f163ff3ab8e8309bb693b65e9ba3ddb43c9ac160737d82e61dff83",
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of TEST_DESIGN"
+      },
+      "task_id": "TEST_DESIGN",
+      "timestamp": "2026-12-20T22:21:48.214705+00:00",
+      "version": 1
+    }
+  },
+  "context": {},
+  "decision_lineage": [
+    {
+      "artifact_hash": "71a18410b2e12d04afa3d5bb4d6f8f7f5a5df9dcf3dc296d4ea6bccabdb4a868",
+      "artifact_id": "f805e8f4ab4f:REQUIREMENT_ANALYSIS:v1",
+      "task_id": "REQUIREMENT_ANALYSIS",
+      "timestamp": "2026-12-20T22:21:48.200148+00:00"
+    },
+    {
+      "artifact_hash": "a37270ec9d1aabb0b3d48e4039f73c05c8fc2bf1960ba417833d234086b05a67",
+      "artifact_id": "f805e8f4ab4f:ARCHITECTURE:v1",
+      "task_id": "ARCHITECTURE",
+      "timestamp": "2026-12-20T22:21:48.202760+00:00"
+    },
+    {
+      "artifact_hash": "4963aec4bb686cd1cb81f0a2916bd02a4b1fd1a3ae54c8887434213d61ef6e61",
+      "artifact_id": "f805e8f4ab4f:TASK_PLANNING:v1",
+      "task_id": "TASK_PLANNING",
+      "timestamp": "2026-12-20T22:21:48.205509+00:00"
+    },
+    {
+      "artifact_hash": "15bfc9c5df0edce7b8751d5072979db290462681eee06b81b595079a0482d576",
+      "artifact_id": "f805e8f4ab4f:IMPLEMENTATION:v1",
+      "task_id": "IMPLEMENTATION",
+      "timestamp": "2026-12-20T22:21:48.212031+00:00"
+    },
+    {
+      "artifact_hash": "1637c0be50f79706fa66742d8373d26dc7b4c821b7b333b84df8b5fd47f59a1d",
+      "artifact_id": "f805e8f4ab4f:DOCUMENTATION:v1",
+      "task_id": "DOCUMENTATION",
+      "timestamp": "2026-12-20T22:21:48.213435+00:00"
+    },
+    {
+      "artifact_hash": "2413eaefd5f163ff3ab8e8309bb693b65e9ba3ddb43c9ac160737d82e61dff83",
+      "artifact_id": "f805e8f4ab4f:TEST_DESIGN:v1",
+      "task_id": "TEST_DESIGN",
+      "timestamp": "2026-12-20T22:21:48.214711+00:00"
+    },
+    {
+      "artifact_hash": "323dc88cbce37a69a1fefeaf06d23cbd823cf973e771dd5e907a506f92abd927",
+      "artifact_id": "f805e8f4ab4f:INTEGRATION_TESTING:v1",
+      "task_id": "INTEGRATION_TESTING",
+      "timestamp": "2026-12-20T22:21:48.217639+00:00"
+    },
+    {
+      "artifact_hash": "c1ff59ddf389fce05903ae8a494b1e90baeb56e87c0e813bf850a5149812d29a",
+      "artifact_id": "f805e8f4ab4f:SECURITY_REVIEW:v1",
+      "task_id": "SECURITY_REVIEW",
+      "timestamp": "2026-12-20T22:21:48.220856+00:00"
+    },
+    {
+      "artifact_hash": "8c41031fc02949e355ba4b96fff4d61be9f8f2adf43d197a54c03abc69bf6101",
+      "artifact_id": "f805e8f4ab4f:QUALITY_VALIDATION:v1",
+      "task_id": "QUALITY_VALIDATION",
+      "timestamp": "2026-12-20T22:21:48.228034+00:00"
+    },
+    {
+      "artifact_hash": "2e022029375ee5cb66c6bccc75d8e1cc96412cbabf78337ba943f6dc972b325f",
+      "artifact_id": "f805e8f4ab4f:RELEASE_READINESS:v1",
+      "task_id": "RELEASE_READINESS",
+      "timestamp": "2026-12-20T22:21:48.231979+00:00"
+    }
+  ],
+  "entry_gates": [
+    {
+      "id": "requirements-entry",
+      "tasks": [
+        "REQUIREMENT_ANALYSIS"
+      ]
+    }
+  ],
+  "events": [],
+  "exit_gates": [
+    {
+      "id": "release-exit",
+      "tasks": [
+        "RELEASE_READINESS",
+        "HUMAN_APPROVAL"
+      ]
+    }
+  ],
+  "provider": "mock",
+  "run_id": "f805e8f4ab4f",
+  "scenario": "greenfield",
+  "tasks": {
+    "ARCHITECTURE": {
+      "artifact_versions": [
+        {
+          "artifact_id": "f805e8f4ab4f:ARCHITECTURE:v1",
+          "hash": "a37270ec9d1aabb0b3d48e4039f73c05c8fc2bf1960ba417833d234086b05a67",
+          "version": 1
+        }
+      ],
+      "attempts": 1,
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of ARCHITECTURE"
+      },
+      "state": "COMPLETED",
+      "task": {
+        "depends_on": [
+          "REQUIREMENT_ANALYSIS"
+        ],
+        "id": "ARCHITECTURE"
+      }
+    },
+    "DOCUMENTATION": {
+      "artifact_versions": [
+        {
+          "artifact_id": "f805e8f4ab4f:DOCUMENTATION:v1",
+          "hash": "1637c0be50f79706fa66742d8373d26dc7b4c821b7b333b84df8b5fd47f59a1d",
+          "version": 1
+        }
+      ],
+      "attempts": 1,
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of DOCUMENTATION"
+      },
+      "state": "COMPLETED",
+      "task": {
+        "depends_on": [
+          "TASK_PLANNING"
+        ],
+        "id": "DOCUMENTATION"
+      }
+    },
+    "HUMAN_APPROVAL": {
+      "artifact_versions": [],
+      "attempts": 0,
+      "state": "APPROVAL_REQUIRED",
+      "task": {
+        "depends_on": [
+          "RELEASE_READINESS"
+        ],
+        "id": "HUMAN_APPROVAL",
+        "requires_approval": true
+      }
+    },
+    "IMPLEMENTATION": {
+      "artifact_versions": [
+        {
+          "artifact_id": "f805e8f4ab4f:IMPLEMENTATION:v1",
+          "hash": "15bfc9c5df0edce7b8751d5072979db290462681eee06b81b595079a0482d576",
+          "version": 1
+        }
+      ],
+      "attempts": 1,
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of IMPLEMENTATION"
+      },
+      "state": "COMPLETED",
+      "task": {
+        "depends_on": [
+          "TASK_PLANNING"
+        ],
+        "id": "IMPLEMENTATION"
+      }
+    },
+    "INTEGRATION_TESTING": {
+      "artifact_versions": [
+        {
+          "artifact_id": "f805e8f4ab4f:INTEGRATION_TESTING:v1",
+          "hash": "323dc88cbce37a69a1fefeaf06d23cbd823cf973e771dd5e907a506f92abd927",
+          "version": 1
+        }
+      ],
+      "attempts": 1,
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of INTEGRATION_TESTING"
+      },
+      "state": "COMPLETED",
+      "task": {
+        "depends_on": [
+          "IMPLEMENTATION",
+          "TEST_DESIGN",
+          "DOCUMENTATION"
+        ],
+        "id": "INTEGRATION_TESTING"
+      }
+    },
+    "QUALITY_VALIDATION": {
+      "artifact_versions": [
+        {
+          "artifact_id": "f805e8f4ab4f:QUALITY_VALIDATION:v1",
+          "hash": "8c41031fc02949e355ba4b96fff4d61be9f8f2adf43d197a54c03abc69bf6101",
+          "version": 1
+        }
+      ],
+      "attempts": 1,
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of QUALITY_VALIDATION"
+      },
+      "state": "COMPLETED",
+      "task": {
+        "depends_on": [
+          "SECURITY_REVIEW"
+        ],
+        "id": "QUALITY_VALIDATION"
+      }
+    },
+    "RELEASE_READINESS": {
+      "artifact_versions": [
+        {
+          "artifact_id": "f805e8f4ab4f:RELEASE_READINESS:v1",
+          "hash": "2e022029375ee5cb66c6bccc75d8e1cc96412cbabf78337ba943f6dc972b325f",
+          "version": 1
+        }
+      ],
+      "attempts": 1,
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of RELEASE_READINESS"
+      },
+      "state": "COMPLETED",
+      "task": {
+        "depends_on": [
+          "QUALITY_VALIDATION"
+        ],
+        "id": "RELEASE_READINESS"
+      }
+    },
+    "REQUIREMENT_ANALYSIS": {
+      "artifact_versions": [
+        {
+          "artifact_id": "f805e8f4ab4f:REQUIREMENT_ANALYSIS:v1",
+          "hash": "71a18410b2e12d04afa3d5bb4d6f8f7f5a5df9dcf3dc296d4ea6bccabdb4a868",
+          "version": 1
+        }
+      ],
+      "attempts": 1,
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of REQUIREMENT_ANALYSIS"
+      },
+      "state": "COMPLETED",
+      "task": {
+        "depends_on": [],
+        "id": "REQUIREMENT_ANALYSIS"
+      }
+    },
+    "SECURITY_REVIEW": {
+      "artifact_versions": [
+        {
+          "artifact_id": "f805e8f4ab4f:SECURITY_REVIEW:v1",
+          "hash": "c1ff59ddf389fce05903ae8a494b1e90baeb56e87c0e813bf850a5149812d29a",
+          "version": 1
+        }
+      ],
+      "attempts": 1,
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of SECURITY_REVIEW"
+      },
+      "state": "COMPLETED",
+      "task": {
+        "depends_on": [
+          "INTEGRATION_TESTING"
+        ],
+        "id": "SECURITY_REVIEW"
+      }
+    },
+    "TASK_PLANNING": {
+      "artifact_versions": [
+        {
+          "artifact_id": "f805e8f4ab4f:TASK_PLANNING:v1",
+          "hash": "4963aec4bb686cd1cb81f0a2916bd02a4b1fd1a3ae54c8887434213d61ef6e61",
+          "version": 1
+        }
+      ],
+      "attempts": 1,
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of TASK_PLANNING"
+      },
+      "state": "COMPLETED",
+      "task": {
+        "depends_on": [
+          "ARCHITECTURE"
+        ],
+        "id": "TASK_PLANNING"
+      }
+    },
+    "TEST_DESIGN": {
+      "artifact_versions": [
+        {
+          "artifact_id": "f805e8f4ab4f:TEST_DESIGN:v1",
+          "hash": "2413eaefd5f163ff3ab8e8309bb693b65e9ba3ddb43c9ac160737d82e61dff83",
+          "version": 1
+        }
+      ],
+      "attempts": 1,
+      "result": {
+        "artifacts": [],
+        "provider": "mock",
+        "status": "completed",
+        "summary": "mock execution of TEST_DESIGN"
+      },
+      "state": "COMPLETED",
+      "task": {
+        "depends_on": [
+          "TASK_PLANNING"
+        ],
+        "id": "TEST_DESIGN"
+      }
+    }
+  },
+  "workflow": "/Users/Tinku/code/agentic-url-shortner/workflows/greenfield.yaml"
+}

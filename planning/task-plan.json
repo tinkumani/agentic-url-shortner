@@ -1,0 +1,231 @@
+{
+  "artifact": "task-plan",
+  "version": 1,
+  "scope": "Planning and workflow definitions only",
+  "inputs": [
+    "requirements/normalized-requirements.json",
+    "requirements/ambiguity-report.md",
+    "architecture/architecture.md",
+    "architecture/impact-analysis.md"
+  ],
+  "owners": [
+    "requirement-analyst",
+    "architect",
+    "developer",
+    "qa-engineer",
+    "documentation-engineer",
+    "security-reviewer",
+    "release-reviewer",
+    "human-project-owner"
+  ],
+  "tasks": [
+    {
+      "id": "A01-BASELINE-PRECONDITION",
+      "title": "Verify Scenario A baseline preconditions and cache-free evidence",
+      "owner": "architect",
+      "dependencies": [],
+      "requirements": ["REQ-A-009", "REQ-B-001"],
+      "approval_required": false,
+      "output_contract": {
+        "artifact": "architecture/impact-analysis.md",
+        "required_sections": ["baseline evidence", "cache-free findings", "v1-baseline ref evidence"],
+        "validation": "cite repository paths and observed refs; do not claim tag existence without Git evidence"
+      }
+    },
+    {
+      "id": "A02-POLICY-DECISIONS",
+      "title": "Resolve baseline redirect, expiration, and alias policy decisions",
+      "owner": "human-project-owner",
+      "dependencies": ["A01-BASELINE-PRECONDITION"],
+      "requirements": ["REQ-A-003", "REQ-A-004", "REQ-A-002"],
+      "approval_required": true,
+      "output_contract": {
+        "artifact": "requirements/owner-decisions.md",
+        "required_fields": ["UD-001", "UD-002", "UD-007", "decision", "decision_owner", "artifact_version"],
+        "validation": "all three decisions must be explicit and bound to the decision artifact version"
+      }
+    },
+    {
+      "id": "A03-BASELINE-IMPLEMENTATION",
+      "title": "Complete cache-free Scenario A URL-shortener baseline",
+      "owner": "developer",
+      "dependencies": ["A02-POLICY-DECISIONS"],
+      "requirements": ["REQ-A-001", "REQ-A-002", "REQ-A-003", "REQ-A-004", "REQ-A-005", "REQ-A-006", "REQ-A-007", "REQ-A-008", "REQ-A-009"],
+      "approval_required": true,
+      "output_contract": {
+        "artifact": "implementation-report",
+        "required_fields": ["changed_files", "commands_run", "test_results", "requirements_evidence", "cache_dependencies"],
+        "validation": "code builds/tests; no Caffeine, Spring Cache, or cache abstraction in the baseline"
+      }
+    },
+    {
+      "id": "A04-BASELINE-TESTS",
+      "title": "Validate Scenario A APIs, persistence, redirects, and baseline constraints",
+      "owner": "qa-engineer",
+      "dependencies": ["A03-BASELINE-IMPLEMENTATION"],
+      "requirements": ["REQ-A-001", "REQ-A-002", "REQ-A-003", "REQ-A-004", "REQ-A-005", "REQ-A-006", "REQ-A-007", "REQ-A-008", "REQ-A-009"],
+      "approval_required": false,
+      "output_contract": {
+        "artifact": "test execution report",
+        "required_fields": ["commands", "observed_results", "skipped_tests", "failures", "acceptance_evidence"],
+        "validation": "report only observed results and cover the cache-free redirect path"
+      }
+    },
+    {
+      "id": "A05-BASELINE-DOCS",
+      "title": "Align API, setup, and architecture documentation with the baseline",
+      "owner": "documentation-engineer",
+      "dependencies": ["A03-BASELINE-IMPLEMENTATION", "A04-BASELINE-TESTS"],
+      "requirements": ["REQ-A-005", "REQ-A-008"],
+      "approval_required": false,
+      "output_contract": {
+        "artifact": "documentation and OpenAPI artifacts",
+        "required_fields": ["updated_files", "verified_commands", "documented_status_policy"],
+        "validation": "documented behavior matches implementation and tests"
+      }
+    },
+    {
+      "id": "A06-BASELINE-REVIEW",
+      "title": "Security-review and release-readiness review of Scenario A",
+      "owner": "security-reviewer",
+      "dependencies": ["A04-BASELINE-TESTS", "A05-BASELINE-DOCS"],
+      "requirements": ["REQ-A-008", "REQ-A-009"],
+      "approval_required": false,
+      "output_contract": {
+        "artifact": "security/security-review.md",
+        "required_fields": ["findings", "severity", "evidence", "affected_path", "remediation"],
+        "validation": "findings cite concrete evidence; reviewer cannot approve own change"
+      }
+    },
+    {
+      "id": "A07-BASELINE-TAG",
+      "title": "Approve release readiness and tag the cache-free baseline",
+      "owner": "human-project-owner",
+      "dependencies": ["A06-BASELINE-REVIEW"],
+      "requirements": ["REQ-A-009"],
+      "approval_required": true,
+      "output_contract": {
+        "artifact": "release approval record",
+        "required_fields": ["approved_artifact_version", "review_evidence", "approver", "tag", "tag_target"],
+        "validation": "tag v1-baseline only after human approval and cache-free review"
+      }
+    },
+    {
+      "id": "O01-WORKFLOW-GRAPH",
+      "title": "Implement validated workflow graph and dependency scheduling",
+      "owner": "developer",
+      "dependencies": [],
+      "requirements": ["REQ-O-001"],
+      "approval_required": false,
+      "output_contract": {
+        "artifact": "orchestrator graph implementation report",
+        "required_fields": ["changed_files", "cycle_validation", "missing_dependency_validation", "concurrency_limit"],
+        "validation": "tests prove missing/cyclic dependencies fail and ready tasks execute without dependency violations"
+      }
+    },
+    {
+      "id": "O02-PERSISTENCE-AUDIT",
+      "title": "Implement persistent execution state, lineage, output validation, and audit",
+      "owner": "developer",
+      "dependencies": ["O01-WORKFLOW-GRAPH"],
+      "requirements": ["REQ-O-002"],
+      "approval_required": false,
+      "output_contract": {
+        "artifact": "orchestrator state implementation report",
+        "required_fields": ["state_store", "lineage_fields", "output_contract_validation", "audit_records"],
+        "validation": "restart/state-resume tests and audit evidence pass"
+      }
+    },
+    {
+      "id": "O03-APPROVAL-GATING",
+      "title": "Implement artifact-bound human approvals and safe-stop",
+      "owner": "developer",
+      "dependencies": ["O02-PERSISTENCE-AUDIT"],
+      "requirements": ["REQ-O-003", "REQ-O-004"],
+      "approval_required": true,
+      "output_contract": {
+        "artifact": "orchestrator governance implementation report",
+        "required_fields": ["approval_gate", "approved_artifact_version", "safe_stop", "audit_preservation"],
+        "validation": "approval-blocked and unresolved-decision tests pass; release approval cannot be performed by reviewer"
+      }
+    },
+    {
+      "id": "O04-RELIABILITY",
+      "title": "Implement bounded retries, recovery/replanning, and reliability metrics",
+      "owner": "developer",
+      "dependencies": ["O02-PERSISTENCE-AUDIT"],
+      "requirements": ["REQ-O-005"],
+      "approval_required": false,
+      "output_contract": {
+        "artifact": "orchestrator reliability implementation report",
+        "required_fields": ["retry_policy", "recovery_behavior", "replanning_rules", "metric_source_events"],
+        "validation": "retry/recovery tests pass and metrics are derived from recorded events"
+      }
+    },
+    {
+      "id": "O05-ORCHESTRATOR-TESTS",
+      "title": "Run orchestrator DAG, concurrency, state, approval, and reliability regressions",
+      "owner": "qa-engineer",
+      "dependencies": ["O03-APPROVAL-GATING", "O04-RELIABILITY"],
+      "requirements": ["REQ-O-001", "REQ-O-002", "REQ-O-003", "REQ-O-004", "REQ-O-005"],
+      "approval_required": false,
+      "output_contract": {
+        "artifact": "orchestrator test execution report",
+        "required_fields": ["commands", "observed_results", "skipped_tests", "failures", "acceptance_evidence"],
+        "validation": "commands and results match observed execution"
+      }
+    },
+    {
+      "id": "B01-BROWNFIELD-PRECONDITION",
+      "title": "Verify v1-baseline cache-free precondition and analyze brownfield impact",
+      "owner": "architect",
+      "dependencies": ["A07-BASELINE-TAG"],
+      "requirements": ["REQ-B-001", "REQ-B-004"],
+      "approval_required": true,
+      "output_contract": {
+        "artifact": "architecture/impact-analysis.md",
+        "required_sections": ["v1-baseline verification", "redirect impact", "deactivation impact", "expiration impact"],
+        "validation": "verify ref and cache-free evidence against Git and repository contents"
+      }
+    },
+    {
+      "id": "B02-CACHE-IMPLEMENTATION",
+      "title": "Implement configurable Caffeine redirect caching with database fallback",
+      "owner": "developer",
+      "dependencies": ["B01-BROWNFIELD-PRECONDITION"],
+      "requirements": ["REQ-B-002", "REQ-B-003"],
+      "approval_required": true,
+      "output_contract": {
+        "artifact": "brownfield implementation report",
+        "required_fields": ["changed_files", "configuration", "invalidation_behavior", "fallback_behavior", "test_results"],
+        "validation": "no cache becomes active-state authority; database fallback remains operational"
+      }
+    },
+    {
+      "id": "B03-CACHE-TESTS",
+      "title": "Run cache hit/miss, invalidation, configuration, fallback, and regression tests",
+      "owner": "qa-engineer",
+      "dependencies": ["B02-CACHE-IMPLEMENTATION"],
+      "requirements": ["REQ-B-002", "REQ-B-003", "REQ-B-004"],
+      "approval_required": false,
+      "output_contract": {
+        "artifact": "brownfield test execution report",
+        "required_fields": ["hit_tests", "miss_tests", "invalidation_tests", "ttl_size_tests", "fallback_tests", "observed_measurements"],
+        "validation": "before/after measurements appear only if observed; analytics hit/miss behavior is covered"
+      }
+    },
+    {
+      "id": "C01-PRIVACY-SAFE-STOP",
+      "title": "Maintain Scenario C safe-stop until analytics and location decisions are supplied",
+      "owner": "human-project-owner",
+      "dependencies": [],
+      "requirements": ["REQ-C-001", "REQ-O-004"],
+      "approval_required": true,
+      "output_contract": {
+        "artifact": "requirements/privacy-decisions.md",
+        "required_fields": ["UD-003", "UD-004", "UD-005", "UD-006", "decision", "decision_owner", "artifact_version"],
+        "validation": "affected implementation remains stopped until all required decisions are approved; no choices invented"
+      }
+    }
+  ]
+}

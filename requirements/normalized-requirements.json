@@ -1,0 +1,354 @@
+{
+  "artifact": "normalized-requirements",
+  "version": 1,
+  "source_documents": [
+    "MASTER_PROMPT.md",
+    "README.md",
+    "requirements/greenfield.md",
+    "requirements/brownfield.md",
+    "requirements/ambiguous.md",
+    "docs/system-design-requirements.md",
+    "docs/limitations.md"
+  ],
+  "schema_note": "No machine-readable artifact schema or JSON schema is present in the repository. This repository-local structure records requirements, acceptance criteria, assumptions, risks, and unresolved decisions.",
+  "requirements": [
+    {
+      "id": "REQ-A-001",
+      "scenario": "A",
+      "type": "functional",
+      "priority": "P0",
+      "statement": "Create short URLs for valid HTTP(S) URLs; reject unsupported or invalid URL schemes, and provide a meaningful HTTP response.",
+      "source_refs": ["requirements/greenfield.md", "MASTER_PROMPT.md section 5.1 Core APIs"],
+      "acceptance_criteria": [
+        "Valid HTTP(S) URLs can be submitted through POST /api/v1/urls.",
+        "Unsupported schemes and invalid URLs are rejected.",
+        "The create response uses the documented URL fields or an explicit error response."
+      ],
+      "status": "explicit",
+      "related_unresolved_decisions": []
+    },
+    {
+      "id": "REQ-A-002",
+      "scenario": "A",
+      "type": "functional",
+      "priority": "P0",
+      "statement": "Support optional custom aliases and collision-resistant generated short codes, with alias validation and uniqueness and safe handling of code collisions.",
+      "source_refs": ["requirements/greenfield.md", "MASTER_PROMPT.md section 5.1 Core APIs"],
+      "acceptance_criteria": [
+        "An optional custom alias is accepted only if it satisfies the repository's alias rules.",
+        "Aliases are unique.",
+        "Generated codes are collision-resistant and collisions are handled safely.",
+        "Alias/code collision behavior is observable through meaningful responses."
+      ],
+      "status": "explicit",
+      "related_unresolved_decisions": ["UD-007"]
+    },
+    {
+      "id": "REQ-A-003",
+      "scenario": "A",
+      "type": "functional",
+      "priority": "P0",
+      "statement": "Resolve short codes for active, unexpired URLs and redirect with an explicit redirect-status policy; unknown and expired codes have appropriate 404 and 410 responses.",
+      "source_refs": ["requirements/greenfield.md", "MASTER_PROMPT.md section 5.1 Core APIs", "MASTER_PROMPT.md section 5.3 Reliability features and the baseline rule"],
+      "acceptance_criteria": [
+        "GET /{shortCode} resolves an active, unexpired code.",
+        "The redirect status follows the documented policy.",
+        "Unknown codes receive 404 and expired codes receive 410.",
+        "The redirect path is based on the baseline database lookup rather than caching in Scenario A."
+      ],
+      "status": "explicit",
+      "related_unresolved_decisions": ["UD-001"]
+    },
+    {
+      "id": "REQ-A-004",
+      "scenario": "A",
+      "type": "functional",
+      "priority": "P0",
+      "statement": "Support optional expiration and safe soft deactivation rather than destructive deletion.",
+      "source_refs": ["requirements/greenfield.md", "MASTER_PROMPT.md section 5.1 Core APIs"],
+      "acceptance_criteria": [
+        "A URL can be created with an optional expiration.",
+        "DELETE /api/v1/urls/{shortCode} deactivates the URL safely.",
+        "Expired or inactive URLs are not redirected."
+      ],
+      "status": "explicit",
+      "related_unresolved_decisions": ["UD-002"]
+    },
+    {
+      "id": "REQ-A-005",
+      "scenario": "A",
+      "type": "functional",
+      "priority": "P0",
+      "statement": "Retrieve URL details, status, creation time, and expiration through GET /api/v1/urls/{shortCode}.",
+      "source_refs": ["MASTER_PROMPT.md section 5.1 Core APIs"],
+      "acceptance_criteria": [
+        "The details endpoint returns the short code, URL details, status, creation time, and expiration.",
+        "Unknown codes receive an appropriate error response."
+      ],
+      "status": "explicit",
+      "related_unresolved_decisions": []
+    },
+    {
+      "id": "REQ-A-006",
+      "scenario": "A",
+      "type": "functional",
+      "priority": "P0",
+      "statement": "Record redirect activity and expose implemented analytics surfaces, including total clicks and aggregate distributions where implemented.",
+      "source_refs": ["requirements/greenfield.md", "MASTER_PROMPT.md section 5.1 Core APIs"],
+      "acceptance_criteria": [
+        "Redirect activity is recorded.",
+        "GET /api/v1/urls/{shortCode}/analytics exposes implemented analytics.",
+        "Country-code data is not represented unless a configured trusted source supplies it.",
+        "Implemented analytics claims are bounded by repository evidence."
+      ],
+      "status": "explicit",
+      "related_unresolved_decisions": ["UD-003", "UD-004", "UD-005", "UD-006"]
+    },
+    {
+      "id": "REQ-A-007",
+      "scenario": "A",
+      "type": "functional",
+      "priority": "P0",
+      "statement": "Prevent duplicate creation when an Idempotency-Key is supplied and apply creation rate limiting.",
+      "source_refs": ["MASTER_PROMPT.md section 5.1 Core APIs", "MASTER_PROMPT.md section 5.3 Reliability features and the baseline rule", "requirements/greenfield.md"],
+      "acceptance_criteria": [
+        "Repeated creation with the same supplied idempotency key does not create duplicates.",
+        "The creation endpoint enforces configured rate limits.",
+        "Non-idempotent operations are not retried without an idempotency strategy."
+      ],
+      "status": "explicit",
+      "related_unresolved_decisions": []
+    },
+    {
+      "id": "REQ-A-008",
+      "scenario": "A",
+      "type": "non-functional",
+      "priority": "P0",
+      "statement": "Provide baseline persistence and operational reliability, including H2/Flyway persistence, consistent exception handling, health checks, structured logging, correlation IDs, and API documentation.",
+      "source_refs": ["requirements/greenfield.md", "MASTER_PROMPT.md section 5.2 Database design", "MASTER_PROMPT.md section 5.3 Reliability features and the baseline rule"],
+      "acceptance_criteria": [
+        "The application builds and initializes H2 through Flyway.",
+        "Data persists across restarts.",
+        "Consistent exception handling, health checks, structured logging, and correlation IDs are implemented and tested to the extent claimed.",
+        "API documentation is present and matches the implementation.",
+        "Database entities and constraints include the fields and relationships required by the repository design."
+      ],
+      "status": "explicit",
+      "related_unresolved_decisions": []
+    },
+    {
+      "id": "REQ-A-009",
+      "scenario": "A",
+      "type": "constraint",
+      "priority": "P0",
+      "statement": "Scenario A must not add Caffeine, Spring Cache, or any cache abstraction and must finish by tagging the baseline commit v1-baseline only after baseline review.",
+      "source_refs": ["MASTER_PROMPT.md section 5.3 Reliability features and the baseline rule", "MASTER_PROMPT.md section 17 Acceptance Criteria"],
+      "acceptance_criteria": [
+        "The Scenario A baseline redirect path uses database lookup without a caching layer.",
+        "Caffeine, Spring Cache, and cache abstractions are absent from the baseline.",
+        "The v1-baseline tag is created only after required baseline review."
+      ],
+      "status": "explicit",
+      "related_unresolved_decisions": []
+    },
+    {
+      "id": "REQ-O-001",
+      "scenario": "orchestration",
+      "type": "non-functional",
+      "priority": "P0",
+      "statement": "Execute an explicit workflow DAG with cycle and dependency validation, dependency enforcement, and real concurrency for safe parallel-ready work.",
+      "source_refs": ["MASTER_PROMPT.md section 6.3 Explicit workflow DAG", "MASTER_PROMPT.md section 17 Acceptance Criteria"],
+      "acceptance_criteria": [
+        "The workflow graph is validated for cycles and missing dependencies.",
+        "Tasks do not execute before dependencies complete.",
+        "Safe parallel work is scheduled concurrently within configured limits."
+      ],
+      "status": "explicit",
+      "related_unresolved_decisions": []
+    },
+    {
+      "id": "REQ-O-002",
+      "scenario": "orchestration",
+      "type": "non-functional",
+      "priority": "P0",
+      "statement": "Persist execution state, preserve task and artifact lineage, validate agent outputs, and produce audit evidence.",
+      "source_refs": ["MASTER_PROMPT.md section 6.2 Agent contract", "MASTER_PROMPT.md section 6.6 Context preservation and decision lineage", "MASTER_PROMPT.md section 6.11 Audit and observability"],
+      "acceptance_criteria": [
+        "Execution state is persistent.",
+        "Agent outputs are validated against their contracts.",
+        "Input, artifact, and decision lineage is preserved to the extent implemented.",
+        "Audit records are produced."
+      ],
+      "status": "explicit",
+      "related_unresolved_decisions": []
+    },
+    {
+      "id": "REQ-O-003",
+      "scenario": "orchestration",
+      "type": "non-functional",
+      "priority": "P0",
+      "statement": "Enforce human approvals for high-impact actions and bind approvals to artifact versions.",
+      "source_refs": ["MASTER_PROMPT.md section 6.9 Human approval", "MASTER_PROMPT.md section 17 Acceptance Criteria"],
+      "acceptance_criteria": [
+        "Approval-required actions cannot proceed without the applicable human approval.",
+        "Approval records are associated with the approved artifact versions.",
+        "Release approval is not performed by the release reviewer itself."
+      ],
+      "status": "explicit",
+      "related_unresolved_decisions": []
+    },
+    {
+      "id": "REQ-O-004",
+      "scenario": "orchestration",
+      "type": "non-functional",
+      "priority": "P0",
+      "statement": "Implement safe-stop behavior and preserve audit logs for failures and unresolved or security-sensitive decisions.",
+      "source_refs": ["MASTER_PROMPT.md section 6.8 Retry, fallback, rollback and safe-stop", "requirements/ambiguous.md", "agents/requirement-analyst.md"],
+      "acceptance_criteria": [
+        "Affected work safely stops when a required human decision is unresolved.",
+        "State and audit evidence remain available.",
+        "Execution resumes only after required decisions are supplied."
+      ],
+      "status": "explicit",
+      "related_unresolved_decisions": ["UD-003", "UD-004", "UD-005", "UD-006"]
+    },
+    {
+      "id": "REQ-O-005",
+      "scenario": "orchestration",
+      "type": "non-functional",
+      "priority": "P1",
+      "statement": "Apply bounded retries and available rollback or workspace recovery, with impact-aware replanning and preserved context.",
+      "source_refs": ["MASTER_PROMPT.md section 6.7 Dynamic replanning", "MASTER_PROMPT.md section 6.8 Retry, fallback, rollback and safe-stop", "MASTER_PROMPT.md section 17 Acceptance Criteria"],
+      "acceptance_criteria": [
+        "Retry limits are enforced.",
+        "Rollback or workspace recovery is used where specified.",
+        "Replanning considers impacts and dependencies.",
+        "Reliability metrics are calculated from actual events."
+      ],
+      "status": "explicit",
+      "related_unresolved_decisions": []
+    },
+    {
+      "id": "REQ-B-001",
+      "scenario": "B",
+      "type": "constraint",
+      "priority": "P0",
+      "statement": "Before brownfield changes, verify v1-baseline exists and contains no Caffeine/Spring Cache dependency or cache implementation.",
+      "source_refs": ["requirements/brownfield.md", "scenarios/brownfield/README.md", "scenarios/brownfield/evidence.md"],
+      "acceptance_criteria": [
+        "The v1-baseline ref exists.",
+        "The ref contains no Caffeine or Spring Cache dependency or cache implementation.",
+        "The precondition and evidence are recorded."
+      ],
+      "status": "explicit",
+      "related_unresolved_decisions": []
+    },
+    {
+      "id": "REQ-B-002",
+      "scenario": "B",
+      "type": "functional",
+      "priority": "P0",
+      "statement": "Introduce Caffeine caching for redirect lookups, configurable TTL and maximum size, while cache failures fall back to the database and do not become redirect outages.",
+      "source_refs": ["requirements/brownfield.md", "MASTER_PROMPT.md section 5.3 Reliability features and the baseline rule"],
+      "acceptance_criteria": [
+        "Caffeine caches hot redirect lookups.",
+        "TTL and maximum size are configurable.",
+        "Cache failures fall back to the database.",
+        "Database fallback is exercised by tests."
+      ],
+      "status": "explicit",
+      "related_unresolved_decisions": []
+    },
+    {
+      "id": "REQ-B-003",
+      "scenario": "B",
+      "type": "functional",
+      "priority": "P0",
+      "statement": "Evict or bypass stale cache entries for deactivation and expiration while preserving analytics behavior for cache hits and misses.",
+      "source_refs": ["requirements/brownfield.md", "scenarios/brownfield/impact-analysis.md"],
+      "acceptance_criteria": [
+        "Deactivated URLs are not served from stale cache entries.",
+        "Expired URLs are not served from stale cache entries.",
+        "Analytics behavior is preserved for cache hits and misses.",
+        "Invalidation and cache-hit/miss regressions pass."
+      ],
+      "status": "explicit",
+      "related_unresolved_decisions": []
+    },
+    {
+      "id": "REQ-B-004",
+      "scenario": "B",
+      "type": "non-functional",
+      "priority": "P0",
+      "statement": "Brownfield work requires regressions for cache hit/miss, invalidation, TTL/size configuration, fallback, and reports before/after measurements only when observed.",
+      "source_refs": ["requirements/brownfield.md"],
+      "acceptance_criteria": [
+        "Focused regression tests cover hit, miss, invalidation, TTL/size configuration, and fallback.",
+        "Before/after measurements appear only when actually observed.",
+        "Impact analysis is against the real redirect, deactivation, and expiration flows."
+      ],
+      "status": "explicit",
+      "related_unresolved_decisions": []
+    },
+    {
+      "id": "REQ-C-001",
+      "scenario": "C",
+      "type": "functional",
+      "priority": "P0",
+      "statement": "Collect user click activity and location information only within decisions supplied by human owners; the repository must not invent privacy or compliance choices.",
+      "source_refs": ["requirements/ambiguous.md", "workflows/ambiguous.yaml"],
+      "acceptance_criteria": [
+        "Affected implementation tasks are identified.",
+        "Unresolved decisions trigger safe-stop.",
+        "No privacy or compliance choice is invented.",
+        "Work resumes only after human decisions are supplied."
+      ],
+      "status": "ambiguous",
+      "related_unresolved_decisions": ["UD-003", "UD-004", "UD-005", "UD-006"]
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "ASM-001",
+      "statement": "HTTP 302 is the repository's default redirect status.",
+      "source_ref": "MASTER_PROMPT.md section 5.1 Core APIs",
+      "notes": "An explicit redirect-status policy is still called for by greenfield requirements."
+    },
+    {
+      "id": "ASM-002",
+      "statement": "Scenario A is the cache-free baseline; caching is introduced only in Scenario B.",
+      "source_ref": "MASTER_PROMPT.md section 5.3 Reliability features and the baseline rule"
+    },
+    {
+      "id": "ASM-003",
+      "statement": "Java 21 and Spring Boot are target technologies, Python 3.11+ is the orchestrator target, and H2 is used for development and tests.",
+      "source_ref": "README.md Intended setup"
+    }
+  ],
+  "risks": [
+    {
+      "id": "RSK-001",
+      "statement": "Repository status documents state that full P0/P1/P2 assignment scope is incomplete and several areas are partial or unvalidated.",
+      "source_refs": ["README.md Repository status", "docs/limitations.md"]
+    },
+    {
+      "id": "RSK-002",
+      "statement": "The repository contains cache implementation on the working branch, so baseline preconditions and branch/tag claims need evidence rather than assumption.",
+      "source_refs": ["docs/limitations.md", "requirements/brownfield.md"]
+    },
+    {
+      "id": "RSK-003",
+      "statement": "Analytics/location requirements are privacy-sensitive and unresolved; implementation decisions must remain human-owned.",
+      "source_refs": ["requirements/ambiguous.md"]
+    }
+  ],
+  "unresolved_decisions": [
+    {"id": "UD-001"},
+    {"id": "UD-002"},
+    {"id": "UD-003"},
+    {"id": "UD-004"},
+    {"id": "UD-005"},
+    {"id": "UD-006"},
+    {"id": "UD-007"}
+  ]
+}

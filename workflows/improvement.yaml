@@ -1,0 +1,20 @@
+scenario: improvement
+entry_gates:
+  - id: improvement-entry
+    tasks: [TEST_ANALYSIS, DOCUMENTATION_ANALYSIS]
+exit_gates:
+  - id: improvement-exit
+    tasks: [TEST_IMPROVEMENT, DOCUMENTATION_UPDATE]
+tasks:
+  - id: TEST_ANALYSIS
+    depends_on: []
+    allowed_write_paths: ["url-shortener/src/test/**"]
+  - id: TEST_IMPROVEMENT
+    depends_on: [TEST_ANALYSIS]
+    allowed_write_paths: ["url-shortener/src/test/**"]
+  - id: DOCUMENTATION_ANALYSIS
+    depends_on: []
+    allowed_write_paths: ["docs/**", "README.md"]
+  - id: DOCUMENTATION_UPDATE
+    depends_on: [DOCUMENTATION_ANALYSIS]
+    allowed_write_paths: ["docs/**", "README.md"]

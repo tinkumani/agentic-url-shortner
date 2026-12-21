@@ -1,0 +1,4 @@
+name: compliance
+privacy_decisions_require_human: true
+personal_data_collection_requires_explicit_decision: true
+production_credentials_allowed: false

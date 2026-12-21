@@ -1,0 +1,73 @@
+# Impact Analysis
+
+## Brownfield cache change
+
+**Baseline precondition:** `v1-baseline` exists. Repository-local evidence and
+`scenarios/brownfield/impact-analysis.md` state that the tag contains no Caffeine/Spring Cache dependencies or
+implementation. Independently, `git grep` for cache symbols against `v1-baseline` produced no matches. This
+is static evidence; it should be retained in release review.
+
+### Real flow impact
+
+`UrlController.redirect` -> `UrlService.lookupForRedirect` -> cache lookup/fallback ->
+`ShortUrlRepository.findByShortCode` -> active/expired checks -> click persistence -> 302.
+Deactivation enters `UrlService.deactivate`, changes URL state, saves, and evicts.
+
+### Affected repository paths
+
+- `url-shortener/pom.xml`: Spring Cache/Caffeine dependencies.
+- `url-shortener/src/main/java/com/example/shortener/CacheConfig.java`: process-local cache, TTL, size,
+  and statistics.
+- `url-shortener/src/main/java/com/example/shortener/UrlService.java`: cache read/write/fallback,
+  stale expired-entry eviction, and deactivation eviction.
+- `url-shortener/src/main/java/com/example/shortener/UrlController.java`: redirect route unchanged;
+  status remains 302 in the working code.
+- `url-shortener/src/main/resources/application.yml`: currently no cache TTL/maximum-size properties.
+- `url-shortener/src/main/resources/db/migration/V1__baseline.sql`: authoritative URL/click schema.
+- `url-shortener/src/test/java/com/example/shortener/UrlServiceBrownfieldTest.java` and
+  `UrlShortenerIntegrationTest.java`: cache and URL behavior tests.
+
+## Cross-component impacts
+
+| Area | Impact | Risk/control |
+|---|---|---|
+| Redirect lookup | Cache becomes read optimization; repository remains fallback/authority | Guard cache failures and re-check active/expired state |
+| Deactivation | State change plus evict | Eviction failure must not redirect outage; stale entry can remain on another instance |
+| Expiration | Cached entry should be checked at lookup and evicted | Time/source and TTL semantics must be consistent |
+| Analytics | Click persistence should occur for cache hits/misses | Keep recording outside cache resolution; test parity |
+| Horizontal scaling | Caffeine is local to JVM | Document eventual/stale-window and peer invalidation limitation |
+| Configuration | TTL/size are code constants | Externalize only through approved, validated configuration |
+
+## Compatibility
+
+- REST routes and response shapes in `UrlController` are not intentionally changed.
+- 302 behavior is unchanged in working code but UD-001 remains unresolved.
+- Cache internals are not a REST contract.
+- Process-local cache semantics are not compatible with a single globally consistent invalidation guarantee.
+- New cache dependencies/configuration can affect deployment packaging and start-up.
+
+## Required validation
+
+Execute focused tests covering:
+
+- cache hit and miss;
+- deactivation and expiration invalidation;
+- TTL/size configuration;
+- cache/provider failure fallback;
+- analytics for hit/miss; and
+- baseline and working behavior.
+
+No before/after performance claims should be made unless measurements are actually captured and cited.
+
+## Greenfield/orchestrator impact
+
+Changes to workflow YAML or `orchestrator/src/sdlc/` graph/engine/model contracts can affect `workflows/*`,
+CLI behavior, `runs/*`, and tests. Contract migrations require versioning and compatibility review.
+Approval/audit changes are governance/security-sensitive and require separate authorization review.
+
+## Escalation
+
+- API-breaking redirect or alias behavior: stop and obtain project-owner approval.
+- Analytics/IP/geography/identity or authorization/disclosure: stop; UD-003 through UD-006 unresolved.
+- Shared-cache semantics or invalidation protocol: architecture review; process-local Caffeine is not enough
+  for guaranteed cross-instance consistency.

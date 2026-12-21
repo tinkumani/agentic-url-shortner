@@ -1,0 +1,6 @@
+{"correlation_id": "e004a1d904224b82a2c0ed5621e01e61", "event": "WORKFLOW_STARTED", "timestamp": "2026-12-20T19:22:57.292257+00:00", "workflow": "/Users/Tinku/code/agentic-url-shortner/workflows/ambiguous.yaml"}
+{"correlation_id": "bca9111542e14e148a47886936e25f9c", "event": "TASK_STARTED", "run_id": "418662dc582a", "task_id": "REQUIREMENT_NORMALIZATION", "timestamp": "2026-12-20T19:22:57.294234+00:00"}
+{"correlation_id": "b62c2dd0d9a9452aa0c44f18900f753c", "event": "TASK_COMPLETED", "run_id": "418662dc582a", "task_id": "REQUIREMENT_NORMALIZATION", "timestamp": "2026-12-20T19:22:57.296067+00:00"}
+{"artifact_version": 1, "correlation_id": "a7f3c40788284edcb7c8b9baab932080", "event": "ARTIFACT_CREATED", "run_id": "418662dc582a", "task_id": "REQUIREMENT_NORMALIZATION", "timestamp": "2026-12-20T19:22:57.296203+00:00"}
+{"correlation_id": "c667c60a59e245c3ad7ee3f9571c4998", "event": "SAFE_STOP_TRIGGERED", "reason": "human privacy decisions required", "run_id": "418662dc582a", "task_id": "PRIVACY_CLARIFICATION", "timestamp": "2026-12-20T19:22:57.296642+00:00"}
+{"correlation_id": "46f0700a48c446edbd9c2eba9e0d5b38", "event": "WORKFLOW_COMPLETED", "run_id": "418662dc582a", "timestamp": "2026-12-20T19:22:57.297088+00:00"}

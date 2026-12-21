@@ -1,0 +1,32 @@
+{"correlation_id": "74be2ad1895f4581a8538cb9a21d3804", "event": "WORKFLOW_STARTED", "timestamp": "2026-12-20T19:22:57.140333+00:00", "workflow": "/Users/Tinku/code/agentic-url-shortner/workflows/greenfield.yaml"}
+{"correlation_id": "dca2cacc099949859c4d45fa3ae1fc06", "event": "TASK_STARTED", "run_id": "3bc071372b25", "task_id": "REQUIREMENT_ANALYSIS", "timestamp": "2026-12-20T19:22:57.143041+00:00"}
+{"correlation_id": "44dd1abd453144b5ae86ce40e514a871", "event": "TASK_COMPLETED", "run_id": "3bc071372b25", "task_id": "REQUIREMENT_ANALYSIS", "timestamp": "2026-12-20T19:22:57.143408+00:00"}
+{"artifact_version": 1, "correlation_id": "f15a16c51b114553965d06698f532324", "event": "ARTIFACT_CREATED", "run_id": "3bc071372b25", "task_id": "REQUIREMENT_ANALYSIS", "timestamp": "2026-12-20T19:22:57.143472+00:00"}
+{"correlation_id": "c506bcd63ef94065bb8cd77ce6366815", "event": "TASK_STARTED", "run_id": "3bc071372b25", "task_id": "ARCHITECTURE", "timestamp": "2026-12-20T19:22:57.145150+00:00"}
+{"correlation_id": "8e8824d76d2947b5baf4fc4a2de03361", "event": "TASK_COMPLETED", "run_id": "3bc071372b25", "task_id": "ARCHITECTURE", "timestamp": "2026-12-20T19:22:57.145512+00:00"}
+{"artifact_version": 1, "correlation_id": "6dc580c1b5824f42b4708228b501e9b2", "event": "ARTIFACT_CREATED", "run_id": "3bc071372b25", "task_id": "ARCHITECTURE", "timestamp": "2026-12-20T19:22:57.145568+00:00"}
+{"correlation_id": "111ee197799542969cca38b945338271", "event": "TASK_STARTED", "run_id": "3bc071372b25", "task_id": "TASK_PLANNING", "timestamp": "2026-12-20T19:22:57.147078+00:00"}
+{"correlation_id": "8c20d11658e340d588453f9a3432879a", "event": "TASK_COMPLETED", "run_id": "3bc071372b25", "task_id": "TASK_PLANNING", "timestamp": "2026-12-20T19:22:57.147454+00:00"}
+{"artifact_version": 1, "correlation_id": "a6dfe2aff1564b34a907679fdcc85852", "event": "ARTIFACT_CREATED", "run_id": "3bc071372b25", "task_id": "TASK_PLANNING", "timestamp": "2026-12-20T19:22:57.147538+00:00"}
+{"correlation_id": "f1266e4c28154b07a588dbfabff25fb8", "event": "TASK_STARTED", "run_id": "3bc071372b25", "task_id": "DOCUMENTATION", "timestamp": "2026-12-20T19:22:57.149067+00:00"}
+{"correlation_id": "f04cd20037e94143909dfef648b64fe9", "event": "TASK_STARTED", "run_id": "3bc071372b25", "task_id": "IMPLEMENTATION", "timestamp": "2026-12-20T19:22:57.149843+00:00"}
+{"correlation_id": "b1ee717b0fcb43e3a33b2e6d5fe22e49", "event": "TASK_STARTED", "run_id": "3bc071372b25", "task_id": "TEST_DESIGN", "timestamp": "2026-12-20T19:22:57.150628+00:00"}
+{"correlation_id": "8a7b4ce13ebd4029b2dd8625d207d085", "event": "TASK_COMPLETED", "run_id": "3bc071372b25", "task_id": "DOCUMENTATION", "timestamp": "2026-12-20T19:22:57.150978+00:00"}
+{"artifact_version": 1, "correlation_id": "e8b35e8b6d2f4f5d8b3aabbbc4b06a5a", "event": "ARTIFACT_CREATED", "run_id": "3bc071372b25", "task_id": "DOCUMENTATION", "timestamp": "2026-12-20T19:22:57.151035+00:00"}
+{"correlation_id": "ae02c58f80644e2ead95bd5722ef212e", "event": "TASK_COMPLETED", "run_id": "3bc071372b25", "task_id": "IMPLEMENTATION", "timestamp": "2026-12-20T19:22:57.151700+00:00"}
+{"artifact_version": 1, "correlation_id": "77dd457c91b4463b9b3d91f825ea2606", "event": "ARTIFACT_CREATED", "run_id": "3bc071372b25", "task_id": "IMPLEMENTATION", "timestamp": "2026-12-20T19:22:57.151756+00:00"}
+{"correlation_id": "f2ae87105534427f8526b3425d35dad7", "event": "TASK_COMPLETED", "run_id": "3bc071372b25", "task_id": "TEST_DESIGN", "timestamp": "2026-12-20T19:22:57.152400+00:00"}
+{"artifact_version": 1, "correlation_id": "92f931030ef64c9c8c40dc19a82a4a42", "event": "ARTIFACT_CREATED", "run_id": "3bc071372b25", "task_id": "TEST_DESIGN", "timestamp": "2026-12-20T19:22:57.152458+00:00"}
+{"correlation_id": "64d9d9c9020d46de8a4b929cdce8a6e0", "event": "TASK_STARTED", "run_id": "3bc071372b25", "task_id": "INTEGRATION_TESTING", "timestamp": "2026-12-20T19:22:57.154249+00:00"}
+{"correlation_id": "fcdd780f4ffc45f492e8420a36d625db", "event": "TASK_COMPLETED", "run_id": "3bc071372b25", "task_id": "INTEGRATION_TESTING", "timestamp": "2026-12-20T19:22:57.154611+00:00"}
+{"artifact_version": 1, "correlation_id": "f0a3433368284f758665a40ba3b8ce03", "event": "ARTIFACT_CREATED", "run_id": "3bc071372b25", "task_id": "INTEGRATION_TESTING", "timestamp": "2026-12-20T19:22:57.154668+00:00"}
+{"correlation_id": "ba8dfefdf3af483cbb3b6c0a08292900", "event": "TASK_STARTED", "run_id": "3bc071372b25", "task_id": "SECURITY_REVIEW", "timestamp": "2026-12-20T19:22:57.156598+00:00"}
+{"correlation_id": "6b975990a6db45cb9e014a5077aac549", "event": "TASK_COMPLETED", "run_id": "3bc071372b25", "task_id": "SECURITY_REVIEW", "timestamp": "2026-12-20T19:22:57.157001+00:00"}
+{"artifact_version": 1, "correlation_id": "3601f1eb51924f2b99540fc48bce4cf3", "event": "ARTIFACT_CREATED", "run_id": "3bc071372b25", "task_id": "SECURITY_REVIEW", "timestamp": "2026-12-20T19:22:57.157078+00:00"}
+{"correlation_id": "cb24c08bc237488bbaca036b3b4efb42", "event": "TASK_STARTED", "run_id": "3bc071372b25", "task_id": "QUALITY_VALIDATION", "timestamp": "2026-12-20T19:22:57.159376+00:00"}
+{"correlation_id": "4a93ec1005ef45a6877399df42c0c4b8", "event": "TASK_COMPLETED", "run_id": "3bc071372b25", "task_id": "QUALITY_VALIDATION", "timestamp": "2026-12-20T19:22:57.159899+00:00"}
+{"artifact_version": 1, "correlation_id": "cb7dde6c062f4e52bb96d88a3bfb56be", "event": "ARTIFACT_CREATED", "run_id": "3bc071372b25", "task_id": "QUALITY_VALIDATION", "timestamp": "2026-12-20T19:22:57.159974+00:00"}
+{"correlation_id": "2aba08efe56042c1bba21f95197bf7cd", "event": "TASK_STARTED", "run_id": "3bc071372b25", "task_id": "RELEASE_READINESS", "timestamp": "2026-12-20T19:22:57.162150+00:00"}
+{"correlation_id": "2118bf3b99294bb0bee6e535d48bbbb2", "event": "TASK_COMPLETED", "run_id": "3bc071372b25", "task_id": "RELEASE_READINESS", "timestamp": "2026-12-20T19:22:57.162515+00:00"}
+{"artifact_version": 1, "correlation_id": "562e57cac0a849cc9c7754444acaf3e6", "event": "ARTIFACT_CREATED", "run_id": "3bc071372b25", "task_id": "RELEASE_READINESS", "timestamp": "2026-12-20T19:22:57.162575+00:00"}
+{"correlation_id": "e8357543dd9042fdb34bd327e982e37e", "event": "WORKFLOW_COMPLETED", "run_id": "3bc071372b25", "timestamp": "2026-12-20T19:22:57.163611+00:00"}
