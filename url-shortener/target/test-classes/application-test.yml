@@ -1,0 +1,16 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:url-shortener-test;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+app:
+  base-url: http://localhost:8080
+  redirect-status: 302
+  cache:
+    ttl-seconds: 60
+    maximum-size: 10000

@@ -1,0 +1,4 @@
+name: retry
+max_attempts: 3
+backoff_seconds: [1, 2, 4]
+classify_permanent_failures: [policy, validation]

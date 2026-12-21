@@ -1,0 +1,154 @@
+artifact: dependency-graph
+version: 2
+scope: Validated repository requirements and planning/workflow definitions
+nodes:
+  - id: A01-BASELINE-PRECONDITION
+    owner: architect
+  - id: A02-POLICY-DECISIONS
+    owner: human-project-owner
+    approval_required: true
+  - id: A03-BASELINE-IMPLEMENTATION
+    owner: developer
+    approval_required: true
+  - id: A04-BASELINE-TESTS
+    owner: qa-engineer
+  - id: A05-BASELINE-DOCS
+    owner: documentation-engineer
+  - id: A06-BASELINE-REVIEW
+    owner: security-reviewer
+  - id: A07-BASELINE-TAG
+    owner: human-project-owner
+    approval_required: true
+  - id: O01-WORKFLOW-GRAPH
+    owner: developer
+  - id: O02-PERSISTENCE-AUDIT
+    owner: developer
+  - id: O03-APPROVAL-GATING
+    owner: developer
+    approval_required: true
+  - id: O04-RELIABILITY
+    owner: developer
+  - id: O05-ORCHESTRATOR-TESTS
+    owner: qa-engineer
+  - id: B01-BROWNFIELD-PRECONDITION
+    owner: architect
+    approval_required: true
+  - id: B02-CACHE-IMPLEMENTATION
+    owner: developer
+    approval_required: true
+  - id: B03-CACHE-TESTS
+    owner: qa-engineer
+  - id: E01-CANDIDATE-INVENTORY
+    owner: architect
+  - id: A10-EXECUTABLE-AGENT-CONTRACT
+    owner: developer
+  - id: D01-APPLICATION-RELIABILITY
+    owner: developer
+  - id: A11-GREENFIELD-REAL-SCENARIO
+    owner: developer
+    approval_required: true
+  - id: A12-BROWNFIELD-REAL-SCENARIO
+    owner: developer
+    approval_required: true
+  - id: A13-AMBIGUOUS-REAL-SCENARIO
+    owner: developer
+    approval_required: true
+  - id: E02-FINAL-VALIDATION-MATRIX
+    owner: qa-engineer
+  - id: E03-DOCUMENTATION-RECONCILIATION
+    owner: documentation-engineer
+  - id: E04-INDEPENDENT-ASSESSMENT
+    owner: release-reviewer
+  - id: E05-FINAL-HANDOFF
+    owner: human-project-owner
+    approval_required: true
+  - id: C01-PRIVACY-SAFE-STOP
+    owner: human-project-owner
+    approval_required: true
+edges:
+  - from: A01-BASELINE-PRECONDITION
+    to: A02-POLICY-DECISIONS
+  - from: A02-POLICY-DECISIONS
+    to: A03-BASELINE-IMPLEMENTATION
+  - from: A03-BASELINE-IMPLEMENTATION
+    to: A04-BASELINE-TESTS
+  - from: A03-BASELINE-IMPLEMENTATION
+    to: A05-BASELINE-DOCS
+  - from: A04-BASELINE-TESTS
+    to: A05-BASELINE-DOCS
+  - from: A04-BASELINE-TESTS
+    to: A06-BASELINE-REVIEW
+  - from: A05-BASELINE-DOCS
+    to: A06-BASELINE-REVIEW
+  - from: A06-BASELINE-REVIEW
+    to: A07-BASELINE-TAG
+  - from: A07-BASELINE-TAG
+    to: B01-BROWNFIELD-PRECONDITION
+  - from: O01-WORKFLOW-GRAPH
+    to: O02-PERSISTENCE-AUDIT
+  - from: O02-PERSISTENCE-AUDIT
+    to: O03-APPROVAL-GATING
+  - from: O02-PERSISTENCE-AUDIT
+    to: O04-RELIABILITY
+  - from: O03-APPROVAL-GATING
+    to: O05-ORCHESTRATOR-TESTS
+  - from: O04-RELIABILITY
+    to: O05-ORCHESTRATOR-TESTS
+  - from: B01-BROWNFIELD-PRECONDITION
+    to: B02-CACHE-IMPLEMENTATION
+  - from: B02-CACHE-IMPLEMENTATION
+    to: B03-CACHE-TESTS
+  - from: E01-CANDIDATE-INVENTORY
+    to: A10-EXECUTABLE-AGENT-CONTRACT
+  - from: O01-WORKFLOW-GRAPH
+    to: A10-EXECUTABLE-AGENT-CONTRACT
+  - from: O02-PERSISTENCE-AUDIT
+    to: A10-EXECUTABLE-AGENT-CONTRACT
+  - from: A04-BASELINE-TESTS
+    to: D01-APPLICATION-RELIABILITY
+  - from: E01-CANDIDATE-INVENTORY
+    to: D01-APPLICATION-RELIABILITY
+  - from: A10-EXECUTABLE-AGENT-CONTRACT
+    to: A11-GREENFIELD-REAL-SCENARIO
+  - from: A03-BASELINE-IMPLEMENTATION
+    to: A11-GREENFIELD-REAL-SCENARIO
+  - from: A07-BASELINE-TAG
+    to: A11-GREENFIELD-REAL-SCENARIO
+  - from: D01-APPLICATION-RELIABILITY
+    to: A11-GREENFIELD-REAL-SCENARIO
+  - from: O05-ORCHESTRATOR-TESTS
+    to: A11-GREENFIELD-REAL-SCENARIO
+  - from: A10-EXECUTABLE-AGENT-CONTRACT
+    to: A12-BROWNFIELD-REAL-SCENARIO
+  - from: B03-CACHE-TESTS
+    to: A12-BROWNFIELD-REAL-SCENARIO
+  - from: D01-APPLICATION-RELIABILITY
+    to: A12-BROWNFIELD-REAL-SCENARIO
+  - from: O05-ORCHESTRATOR-TESTS
+    to: A12-BROWNFIELD-REAL-SCENARIO
+  - from: A10-EXECUTABLE-AGENT-CONTRACT
+    to: A13-AMBIGUOUS-REAL-SCENARIO
+  - from: C01-PRIVACY-SAFE-STOP
+    to: A13-AMBIGUOUS-REAL-SCENARIO
+  - from: O03-APPROVAL-GATING
+    to: A13-AMBIGUOUS-REAL-SCENARIO
+  - from: O05-ORCHESTRATOR-TESTS
+    to: A13-AMBIGUOUS-REAL-SCENARIO
+  - from: A11-GREENFIELD-REAL-SCENARIO
+    to: E02-FINAL-VALIDATION-MATRIX
+  - from: A12-BROWNFIELD-REAL-SCENARIO
+    to: E02-FINAL-VALIDATION-MATRIX
+  - from: A13-AMBIGUOUS-REAL-SCENARIO
+    to: E02-FINAL-VALIDATION-MATRIX
+  - from: D01-APPLICATION-RELIABILITY
+    to: E02-FINAL-VALIDATION-MATRIX
+  - from: O05-ORCHESTRATOR-TESTS
+    to: E02-FINAL-VALIDATION-MATRIX
+  - from: E02-FINAL-VALIDATION-MATRIX
+    to: E03-DOCUMENTATION-RECONCILIATION
+  - from: E02-FINAL-VALIDATION-MATRIX
+    to: E04-INDEPENDENT-ASSESSMENT
+  - from: E03-DOCUMENTATION-RECONCILIATION
+    to: E04-INDEPENDENT-ASSESSMENT
+  - from: E04-INDEPENDENT-ASSESSMENT
+    to: E05-FINAL-HANDOFF

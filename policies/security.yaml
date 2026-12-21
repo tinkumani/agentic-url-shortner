@@ -1,0 +1,8 @@
+name: security
+blocked_url_schemes: [javascript, data, file]
+require_code_review_for:
+  - authentication
+  - authorization
+  - redirect_destination
+  - personal_data
+audit_secrets: true

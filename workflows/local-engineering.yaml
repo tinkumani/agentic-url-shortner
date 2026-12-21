@@ -1,0 +1,275 @@
+scenario: local-engineering
+execution_type: deterministic-local-engineering
+entry_gates:
+  - id: requirements-entry
+    tasks: [REQUIREMENTS_AND_DESIGN]
+exit_gates:
+  - id: approval-exit
+    tasks: [HUMAN_RELEASE_APPROVAL]
+tasks:
+  - id: REQUIREMENTS_AND_DESIGN
+    depends_on: []
+    autonomy_level: L1
+    workspace_write_paths: [requirements.md, design.md]
+    local_files:
+      requirements.md: |
+        # Local URL-shortener exercise
+
+        Build a dependency-free Python URL-shortener domain component for a
+        single-process prototype. Accept absolute HTTP(S) destinations, support
+        generated and custom aliases, idempotent creation, redirect lookup,
+        click counts, expiration, and deactivation. Reject invalid destinations
+        and alias collisions. Keep the exercise isolated in the run workspace;
+        do not edit the repository's Spring application.
+      design.md: |
+        # Design
+
+        `engineering.shortener.UrlShortener` owns in-memory alias and URL
+        indexes behind a re-entrant lock. It validates destination schemes
+        and hosts, generates predictable base-62 identifiers for reproducible
+        tests, and accepts an injected clock for expiration tests. Redirects
+        increment the click counter; unknown aliases raise `NotFound`, while
+        expired or disabled aliases raise `Gone`. This is a local domain
+        exercise, not a network service or production storage design.
+
+  - id: IMPLEMENTATION
+    depends_on: [REQUIREMENTS_AND_DESIGN]
+    inputs: [REQUIREMENTS_AND_DESIGN]
+    autonomy_level: L2
+    workspace_write_paths: [engineering/**]
+    local_files:
+      engineering/__init__.py: ""
+      engineering/shortener.py: |
+        import re
+        import threading
+        from urllib.parse import urlsplit
+
+
+        class ShortenerError(ValueError):
+            pass
+
+
+        class AliasConflict(ShortenerError):
+            pass
+
+
+        class NotFound(ShortenerError):
+            pass
+
+
+        class Gone(ShortenerError):
+            pass
+
+
+        class UrlShortener:
+            _ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+            _ALIAS = re.compile(r"^[A-Za-z0-9_-]{3,32}$")
+
+            def __init__(self, clock):
+                self._clock = clock
+                self._lock = threading.RLock()
+                self._records = {}
+                self._by_url = {}
+                self._sequence = 0
+
+            @staticmethod
+            def _validate_target(target):
+                if not isinstance(target, str) or not target or target != target.strip():
+                    raise ShortenerError("destination must be a non-empty URL")
+                try:
+                    parsed = urlsplit(target)
+                    _ = parsed.port
+                except ValueError as ex:
+                    raise ShortenerError("destination is malformed") from ex
+                if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+                    raise ShortenerError("destination must use HTTP(S) and include a host")
+                if parsed.username is not None or parsed.password is not None:
+                    raise ShortenerError("destination must not include credentials")
+                return target
+
+            @classmethod
+            def _encode(cls, number):
+                value = ""
+                while number:
+                    number, remainder = divmod(number, len(cls._ALPHABET))
+                    value = cls._ALPHABET[remainder] + value
+                return value or "0"
+
+            def create(self, target, alias=None, expires_at=None):
+                target = self._validate_target(target)
+                if expires_at is not None and expires_at <= self._clock():
+                    raise ShortenerError("expiration must be in the future")
+                with self._lock:
+                    existing = self._by_url.get(target)
+                    if existing is not None:
+                        if alias is not None and existing != alias:
+                            raise AliasConflict("destination already has a different alias")
+                        return existing
+                    if alias is not None:
+                        if not isinstance(alias, str) or not self._ALIAS.fullmatch(alias):
+                            raise ShortenerError("alias must be 3-32 URL-safe characters")
+                        if alias in self._records:
+                            raise AliasConflict("alias already exists")
+                        code = alias
+                    else:
+                        self._sequence += 1
+                        code = "u" + self._encode(self._sequence).rjust(5, "0")
+                        while code in self._records:
+                            self._sequence += 1
+                            code = "u" + self._encode(self._sequence).rjust(5, "0")
+                    self._records[code] = {
+                        "target": target,
+                        "expires_at": expires_at,
+                        "active": True,
+                        "clicks": 0,
+                    }
+                    self._by_url[target] = code
+                    return code
+
+            def redirect(self, code):
+                with self._lock:
+                    record = self._records.get(code)
+                    if record is None:
+                        raise NotFound("alias does not exist")
+                    if not record["active"] or (
+                        record["expires_at"] is not None
+                        and self._clock() >= record["expires_at"]
+                    ):
+                        raise Gone("alias is no longer active")
+                    record["clicks"] += 1
+                    return 302, record["target"]
+
+            def deactivate(self, code):
+                with self._lock:
+                    record = self._records.get(code)
+                    if record is None:
+                        raise NotFound("alias does not exist")
+                    record["active"] = False
+
+            def analytics(self, code):
+                with self._lock:
+                    record = self._records.get(code)
+                    if record is None:
+                        raise NotFound("alias does not exist")
+                    return {"clicks": record["clicks"]}
+      engineering/test_shortener.py: |
+        import unittest
+
+        from engineering.shortener import (
+            AliasConflict, Gone, NotFound, ShortenerError, UrlShortener,
+        )
+
+
+        class UrlShortenerTests(unittest.TestCase):
+            def setUp(self):
+                self.time = 100
+                self.service = UrlShortener(lambda: self.time)
+
+            def test_generated_alias_is_stable_and_redirect_counts_clicks(self):
+                code = self.service.create("https://example.test/course")
+                self.assertEqual(code, "u00001")
+                self.assertEqual(self.service.create("https://example.test/course"), code)
+                self.assertEqual(
+                    self.service.redirect(code),
+                    (302, "https://example.test/course"),
+                )
+                self.assertEqual(self.service.analytics(code), {"clicks": 1})
+
+            def test_custom_alias_and_duplicate_conflict(self):
+                code = self.service.create(
+                    "https://example.test/one", alias="course-1"
+                )
+                self.assertEqual(code, "course-1")
+                with self.assertRaises(AliasConflict):
+                    self.service.create("https://example.test/two", alias="course-1")
+                with self.assertRaises(AliasConflict):
+                    self.service.create(
+                        "https://example.test/one", alias="other-alias"
+                    )
+
+            def test_invalid_or_credentialed_destination_is_rejected(self):
+                for target in (
+                    "javascript:alert(1)",
+                    "https:///missing-host",
+                    "https://user:pass@example.test/path",
+                    "https://example.test:bad/path",
+                ):
+                    with self.subTest(target=target), self.assertRaises(ShortenerError):
+                        self.service.create(target)
+
+            def test_unknown_expired_and_deactivated_aliases(self):
+                with self.assertRaises(NotFound):
+                    self.service.redirect("missing")
+                expiring = self.service.create(
+                    "https://example.test/expiring", expires_at=101
+                )
+                self.time = 101
+                with self.assertRaises(Gone):
+                    self.service.redirect(expiring)
+                active = self.service.create("https://example.test/active")
+                self.service.deactivate(active)
+                with self.assertRaises(Gone):
+                    self.service.redirect(active)
+
+            def test_expiration_must_be_in_the_future(self):
+                with self.assertRaises(ShortenerError):
+                    self.service.create("https://example.test/past", expires_at=100)
+
+
+        if __name__ == "__main__":
+            unittest.main()
+
+  - id: TESTING
+    depends_on: [IMPLEMENTATION]
+    inputs: [IMPLEMENTATION]
+    autonomy_level: L2
+    workspace_write_paths: [local-validation.json]
+    test_discovery:
+      start_dir: engineering
+      pattern: test_*.py
+    validation_report: local-validation.json
+
+  - id: DOCUMENTATION
+    depends_on: [IMPLEMENTATION]
+    inputs: [IMPLEMENTATION]
+    autonomy_level: L1
+    workspace_write_paths: [README.md]
+    local_files:
+      README.md: |
+        # Deterministic local engineering exercise
+
+        This isolated run-workspace artifact implements a small Python
+        shortener domain model; it does not edit or replace the repository's
+        Java/Spring service.
+
+        Run its standard-library test suite from this directory:
+
+        ```sh
+        python3 -m unittest discover -s engineering -p 'test_*.py' -v
+        ```
+
+        The orchestrated `TESTING` task executes that command locally and
+        stores its exact command/output in `local-validation.json`. Five
+        tests cover destination validation, aliases, collisions, expiration,
+        deactivation, redirects, and click counts. No external provider,
+        package installation, network request, or mock task result is used.
+
+  - id: RELEASE_READINESS
+    depends_on: [TESTING, DOCUMENTATION]
+    input_artifacts:
+      test_artifacts: TESTING
+      documentation_artifacts: DOCUMENTATION
+    autonomy_level: L1
+    required_files:
+      - engineering/shortener.py
+      - engineering/test_shortener.py
+      - README.md
+      - local-validation.json
+    required_validations: [local-validation.json]
+    readiness_report: release-readiness.json
+    workspace_write_paths: [release-readiness.json]
+
+  - id: HUMAN_RELEASE_APPROVAL
+    depends_on: [RELEASE_READINESS]
+    requires_approval: true
+    autonomy_level: L1

@@ -1,0 +1,7 @@
+maximum_execute_level: L2
+allowed_write_paths:
+  - "url-shortener/**"
+  - "orchestrator/**"
+  - "workflows/**"
+  - "docs/**"
+  - "runs/**"

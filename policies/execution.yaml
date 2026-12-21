@@ -1,0 +1,4 @@
+prohibited_commands:
+  - "rm -rf"
+  - "sudo "
+  - "git push"

@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      CI_ARTIFACT_DIR: ci-artifacts
+      SMOKE_LOG_DIR: ci-artifacts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Maven
+        run: |
+          set -euo pipefail
+          mkdir -p "$CI_ARTIFACT_DIR"
+          sudo apt-get update 2>&1 | tee "$CI_ARTIFACT_DIR/maven-install.log"
+          sudo apt-get install -y maven 2>&1 | tee -a "$CI_ARTIFACT_DIR/maven-install.log"
+      - name: Install Python test dependencies
+        run: |
+          set -euo pipefail
+          python -m pip install PyYAML==6.0.2 pytest==8.3.5 2>&1 |
+            tee "$CI_ARTIFACT_DIR/python-dependencies.log"
+      - name: Verify supported environment
+        run: |
+          set -euo pipefail
+          {
+            echo "Commit: $(git rev-parse HEAD)"
+            echo "Runner: $RUNNER_OS"
+            java -version
+            python3 --version
+            mvn -version
+            scripts/check_environment.sh
+          } 2>&1 | tee "$CI_ARTIFACT_DIR/environment.log"
+      - name: Run Java tests
+        run: |
+          set -euo pipefail
+          mvn -B -f url-shortener/pom.xml test 2>&1 |
+            tee "$CI_ARTIFACT_DIR/java-tests.log"
+      - name: Run HTTP smoke
+        run: |
+          set -euo pipefail
+          bash scripts/http_smoke.sh 2>&1 |
+            tee "$CI_ARTIFACT_DIR/http-smoke.log"
+      - name: Run persistence restart smoke
+        run: |
+          set -euo pipefail
+          bash scripts/restart_contract_smoke.sh 2>&1 |
+            tee "$CI_ARTIFACT_DIR/restart-smoke.log"
+      - name: Reconcile OpenAPI contract
+        run: |
+          set -euo pipefail
+          python3 scripts/reconcile_contract.py 2>&1 |
+            tee "$CI_ARTIFACT_DIR/openapi-reconciliation.json"
+      - name: Run Python tests
+        run: |
+          set -euo pipefail
+          PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=orchestrator/src \
+            python -m pytest -p no:cacheprovider -q \
+            --junitxml=orchestrator/pytest-results.xml orchestrator/tests 2>&1 |
+            tee "$CI_ARTIFACT_DIR/python-tests.log"
+      - name: Run replayable mock scenario protocol smoke
+        run: |
+          set -euo pipefail
+          bash scripts/scenario_smoke.sh 2>&1 |
+            tee "$CI_ARTIFACT_DIR/scenario-smoke.log"
+      - name: Upload CI evidence and test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-evidence
+          path: |
+            ci-artifacts/
+            url-shortener/target/surefire-reports/*.xml
+            orchestrator/pytest-results.xml
+          if-no-files-found: warn
+          retention-days: 14
